@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loans · Sam &amp; Kade's Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <template id="topnav"></template>
+
+    <main class="container">
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="login-required" class="panel narrow" hidden>
+            <h2 class="form-title">Admins only</h2>
+            <p class="hint">Log in to see who has borrowed what.</p>
+            <a id="login-link" class="btn" href="login.html?next=loans.html">Log in</a>
+        </div>
+
+        <div id="loans-page" hidden>
+            <section>
+                <div class="section-header">
+                    <h2 class="section-heading">Out now<span id="open-count" class="count"></span></h2>
+                </div>
+                <div id="open-loans" class="loan-list"></div>
+            </section>
+
+            <section>
+                <div class="section-header">
+                    <h2 class="section-heading">History<span id="history-count" class="count"></span></h2>
+                </div>
+                <div id="history" class="loan-list"></div>
+            </section>
+
+            <section>
+                <div class="section-header">
+                    <h2 class="section-heading">Kiosk devices</h2>
+                </div>
+                <p class="hint">Devices that can check books out. Set one up from the Check out page on that device.</p>
+                <div id="kiosks" class="loan-list"></div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module" src="navbar.js"></script>
+    <script type="module" src="loans.js"></script>
+</body>
+
+</html>

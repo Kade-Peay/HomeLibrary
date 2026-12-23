@@ -1,0 +1,924 @@
+/* Sam & Kade's Library: "Bookshop" design (mockup A), with mockup B's lift animation and mockup C's on-loan stamp.
+ *
+ * Every color, font and size lives in the variables below. Change them here to restyle the whole site.
+ * Green, yellow and red are deliberately absent: they're reserved for loan status (Sprint 3).
+ */
+
+:root {
+    /* Colors */
+    --paper: #f6efe2;          /* page background */
+    --paper-raised: #fffaf1;   /* panels, inputs, pop-ups */
+    --ink: #3b2f2a;            /* main text */
+    --ink-soft: #7a6a5f;       /* secondary text, labels */
+    --walnut: #6b4423;         /* shelves, active nav */
+    --walnut-dark: #4a2e17;    /* headings, wordmark */
+    --accent: #2f4858;         /* slate blue: buttons, links, focus */
+    --accent-hover: #1f3340;
+    --rule: #d9cbb4;           /* borders and dividers */
+    --danger-text: #9b3b2e;    /* destructive actions only (Delete) */
+    --error-bg: #f6e1dc;
+
+    /* Loan status: the only place green, yellow and red are used. Text colors pass contrast on their backgrounds. */
+    --status-green: #2e6b45;
+    --status-green-bg: #e1f0e5;
+    --status-yellow: #7a5600;
+    --status-yellow-bg: #fbefc8;
+    --status-red: #9b2c20;
+    --status-red-bg: #f7dcd7;
+
+    /* Fonts (system fonts only: nothing is downloaded from the internet) */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --type: "American Typewriter", "Courier Prime", ui-monospace, "Courier New", monospace;
+
+    /* Sizes */
+    --page-width: 1200px;
+    --radius: 6px;
+    --radius-large: 10px;
+    --tile-min: 140px;
+    --shelf-overhang: 12px;    /* how far each plank extends past its cover; half the column gap */
+}
+
+/* ---------- Base ---------- */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+}
+
+a {
+    color: var(--accent);
+}
+
+select,
+input {
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+}
+
+select:focus-visible,
+input:focus-visible,
+.btn:focus-visible,
+.nav a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.container {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 28px 24px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.wordmark {
+    font-family: var(--serif);
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--walnut-dark);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.wordmark small {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+
+.wordmark svg {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.nav {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    padding-bottom: 6px;
+}
+
+.nav a {
+    color: var(--ink);
+    text-decoration: none;
+    padding-bottom: 3px;
+    border-bottom: 2px solid transparent;
+}
+
+.nav a:hover {
+    border-color: var(--rule);
+}
+
+.nav a.active {
+    border-color: var(--walnut);
+    font-weight: 600;
+}
+
+.account {
+    color: var(--ink-soft);
+    padding-left: 22px;
+    border-left: 1px solid var(--rule);
+}
+
+.account a {
+    border: 0;
+}
+
+.header-rule {
+    max-width: var(--page-width);
+    width: calc(100% - 48px);
+    margin: 14px auto 0;
+    border: 0;
+    border-top: 3px double var(--rule);
+}
+
+/* ---------- Headings, toolbar, messages ---------- */
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.section-heading {
+    font-family: var(--serif);
+    font-weight: normal;
+    font-size: 1.7rem;
+    color: var(--walnut-dark);
+}
+
+section + section {
+    margin-top: 60px;
+}
+
+.count {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-left: 6px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+}
+
+.search-input {
+    width: 15rem;
+    max-width: 100%;
+    font-size: 0.9rem;
+    padding: 5px 10px;
+}
+
+.toolbar select {
+    margin-left: 6px;
+}
+
+.loading {
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--ink-soft);
+    margin: 60px 0;
+}
+
+.error {
+    color: var(--danger-text);
+    background: var(--error-bg);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 20px;
+}
+
+.panel,
+.empty {
+    background: var(--paper-raised);
+    border-radius: var(--radius-large);
+    box-shadow: 0 2px 10px rgba(60, 35, 15, 0.08);
+    padding: 26px 30px;
+}
+
+.empty {
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    color: var(--ink-soft);
+    padding: 50px 30px;
+}
+
+.empty .btn {
+    margin-top: 18px;
+    font-family: var(--sans);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    display: inline-block;
+    font: inherit;
+    font-size: 0.95rem;
+    border: 0;
+    border-radius: var(--radius);
+    padding: 9px 18px;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn:hover {
+    background: var(--accent-hover);
+}
+
+.btn-quiet {
+    background: transparent;
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.btn-quiet:hover {
+    background: var(--paper);
+}
+
+.btn-danger-quiet {
+    background: transparent;
+    color: var(--danger-text);
+}
+
+.btn-danger-quiet:hover {
+    background: var(--error-bg);
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+}
+
+/* ---------- Bookshelf grid ---------- */
+
+.shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tile-min), 1fr));
+    gap: 46px calc(var(--shelf-overhang) * 2);
+}
+
+/* A tile is a button: clicking it opens the details pop-up. */
+.tile {
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    align-self: start;          /* buttons center content vertically; keep covers top-aligned */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Every cover fills an exact 2:3 frame, so the shelf planks line up across each row. */
+.tile-cover {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    min-height: 0;
+}
+
+/* The walnut plank under each cover; neighbouring planks join into one shelf. */
+.tile-cover::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--shelf-overhang) * -1);
+    right: calc(var(--shelf-overhang) * -1);
+    bottom: -12px;
+    height: 12px;
+    background: linear-gradient(var(--walnut) 0 35%, var(--walnut-dark));
+    box-shadow: 0 6px 8px -4px rgba(60, 35, 15, 0.45);
+}
+
+.cover-img,
+.spine {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 2px 4px 4px 2px;
+    box-shadow: 2px 3px 8px rgba(60, 35, 15, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Lift and tilt slightly, like pulling a book off the shelf (from mockup B). */
+.tile:hover .cover-img,
+.tile:hover .spine,
+.tile:focus-visible .cover-img,
+.tile:focus-visible .spine {
+    transform: translateY(-6px) rotate(-1deg);
+    box-shadow: 3px 8px 14px rgba(60, 35, 15, 0.4);
+}
+
+.tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 8px;
+    border-radius: 4px;
+}
+
+/* Placeholder for books with no cover image. The color is set per book in main.js. */
+.spine {
+    color: #fbf3e4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    line-height: 1.3;
+    border-left: 9px solid rgba(0, 0, 0, 0.22);
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+.tile-title {
+    margin-top: 22px;
+    font-family: var(--serif);
+    font-size: 1.02rem;
+    line-height: 1.25;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tile-author {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Read-status badges: initial + icon in a cream pill, top right of the cover. */
+.badges {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.badge {
+    background: rgba(255, 250, 241, 0.95);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* "On loan" ink stamp across the cover (from mockup C). Used from Sprint 3. */
+.loan-tag {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    background: rgba(255, 250, 241, 0.9);
+    font-family: var(--type);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* ---------- Book details pop-up ---------- */
+
+.book-dialog {
+    margin: auto;
+    border: none;
+    border-radius: var(--radius-large);
+    background: var(--paper-raised);
+    color: var(--ink);
+    padding: 30px;
+    width: min(840px, 92vw);
+    max-height: 90vh;
+    box-shadow: 0 18px 50px rgba(60, 35, 15, 0.25);
+}
+
+.book-dialog::backdrop {
+    background: rgba(59, 47, 42, 0.55);
+}
+
+.dialog-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--ink-soft);
+}
+
+.details {
+    display: flex;
+    gap: 30px;
+}
+
+.details-cover {
+    position: relative;
+    width: 220px;
+    flex-shrink: 0;
+    align-self: flex-start;
+    aspect-ratio: 2 / 3;
+}
+
+.details-cover .cover-img,
+.details-cover .spine {
+    border-radius: 3px 6px 6px 3px;
+    box-shadow: 3px 4px 12px rgba(60, 35, 15, 0.35);
+}
+
+.details-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.details-title {
+    font-family: var(--serif);
+    font-weight: normal;
+    font-size: 2rem;
+    line-height: 1.15;
+    color: var(--walnut-dark);
+    padding-right: 30px;
+}
+
+.details-by {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+}
+
+.meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 18px;
+    font-size: 0.95rem;
+    margin-bottom: 18px;
+}
+
+.meta dt,
+.label {
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.meta dt {
+    padding-top: 2px;
+}
+
+.read-statuses {
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    display: flex;
+    gap: 10px 24px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 0.95rem;
+}
+
+.read-statuses .label {
+    width: 100%;
+}
+
+/* ---------- Forms (Add / Edit, Log in) ---------- */
+
+.form-title {
+    font-family: var(--serif);
+    font-weight: normal;
+    font-size: 1.6rem;
+    color: var(--walnut-dark);
+    margin-bottom: 4px;
+}
+
+.hint {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-grow: 1;
+    margin-bottom: 14px;
+    border: 0;
+}
+
+.field > span,
+.field > legend {
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+}
+
+.field label {
+    margin-right: 18px;
+}
+
+.form-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.form-row .btn {
+    margin-bottom: 14px;
+    padding: 12px 20px;
+}
+
+.isbn-input {
+    font-size: 1.3rem;
+    letter-spacing: 0.08em;
+    padding: 10px 14px;
+}
+
+.field-small {
+    flex-grow: 0;
+    width: 130px;
+}
+
+.status {
+    min-height: 1.6em;
+    margin: 4px 0 18px;
+    color: var(--ink);
+}
+
+.book-form {
+    display: flex;
+    gap: 26px;
+    border-top: 1px solid var(--rule);
+    padding-top: 22px;
+}
+
+.book-form .cover-preview {
+    width: 160px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    flex-shrink: 0;
+    align-self: flex-start;
+    border-radius: 2px 4px 4px 2px;
+    box-shadow: 2px 3px 8px rgba(60, 35, 15, 0.35);
+}
+
+.book-form-fields {
+    flex-grow: 1;
+}
+
+.status-selects {
+    display: flex;
+    gap: 10px 24px;
+    flex-wrap: wrap;
+}
+
+.narrow {
+    max-width: 420px;
+    margin: 20px auto 0;
+}
+
+.login-form .btn {
+    width: 100%;
+    margin-top: 6px;
+}
+
+/* ---------- Loans page ---------- */
+
+.loan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.loan-row {
+    background: var(--paper-raised);
+    border-radius: var(--radius-large);
+    box-shadow: 0 2px 8px rgba(60, 35, 15, 0.08);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-left: 5px solid transparent;
+}
+
+.loan-green { border-left-color: var(--status-green); }
+.loan-yellow { border-left-color: var(--status-yellow); }
+.loan-red { border-left-color: var(--status-red); }
+.loan-returned { opacity: 0.85; }
+
+.loan-thumb {
+    width: 44px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 2px;
+    flex-shrink: 0;
+    box-shadow: 1px 2px 4px rgba(60, 35, 15, 0.3);
+}
+
+.loan-main {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.loan-title {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    color: var(--walnut-dark);
+}
+
+.loan-borrower {
+    font-size: 0.95rem;
+}
+
+.loan-meta {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+}
+
+.loan-due {
+    text-align: right;
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+
+.status-pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 1px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.status-green { color: var(--status-green); background: var(--status-green-bg); }
+.status-yellow { color: var(--status-yellow); background: var(--status-yellow-bg); }
+.status-red { color: var(--status-red); background: var(--status-red-bg); }
+
+.empty-line {
+    color: var(--ink-soft);
+    font-style: italic;
+    font-family: var(--serif);
+}
+
+/* ---------- Check out / extend ---------- */
+
+.checkout {
+    max-width: 640px;
+    margin: 20px auto 0;
+}
+
+.kiosk-setup {
+    max-width: 640px;
+    margin: 30px auto 0;
+}
+
+.matches {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.match {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 8px 12px;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.match:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.match:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.match-cover {
+    width: 36px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.match-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.match-title {
+    font-family: var(--serif);
+    font-weight: 600;
+}
+
+.match-author,
+.match-note {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+}
+
+body.kiosk .match {
+    min-height: 72px;
+}
+
+.chosen-book {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.chosen-cover {
+    width: 80px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 2px 4px 4px 2px;
+    box-shadow: 2px 3px 8px rgba(60, 35, 15, 0.35);
+}
+
+.chosen-title {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    color: var(--walnut-dark);
+}
+
+.chosen-author {
+    color: var(--ink-soft);
+}
+
+.due-line {
+    font-size: 1.1rem;
+    margin: 8px 0 12px;
+}
+
+.kiosk-label {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Kiosk devices: bigger text and touch targets for a touchscreen. */
+body.kiosk .checkout {
+    max-width: 760px;
+    font-size: 1.2rem;
+}
+
+body.kiosk .checkout .form-title {
+    font-size: 2.2rem;
+}
+
+body.kiosk .checkout input,
+body.kiosk .checkout .btn {
+    font-size: 1.3rem;
+    min-height: 60px;
+    padding: 12px 22px;
+}
+
+body.kiosk .checkout .hint {
+    font-size: 1.1rem;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 700px) {
+    .site-header {
+        padding-top: 18px;
+    }
+
+    .wordmark {
+        font-size: 1.5rem;
+    }
+
+    .nav {
+        gap: 14px;
+        font-size: 0.9rem;
+    }
+
+    .account {
+        border: 0;
+        padding-left: 0;
+    }
+
+    .container {
+        padding: 22px 16px 50px;
+    }
+
+    :root {
+        --tile-min: 100px;
+        --shelf-overhang: 8px;
+    }
+
+    .shelf {
+        row-gap: 40px;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+
+    .details,
+    .book-form {
+        flex-direction: column;
+    }
+
+    .details-cover {
+        width: 160px;
+        align-self: center;
+    }
+
+    .book-dialog {
+        padding: 22px;
+    }
+
+    .loan-row {
+        flex-wrap: wrap;
+    }
+
+    .loan-due {
+        text-align: left;
+    }
+}

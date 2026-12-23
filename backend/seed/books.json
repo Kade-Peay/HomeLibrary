@@ -1,0 +1,37 @@
+[
+    {
+        "isbn": "9781451673319",
+        "title": "Fahrenheit 451",
+        "author": "Ray Bradbury",
+        "genre": ["Fiction"],
+        "pages": 249
+    },
+    {
+        "isbn": "9781649374042",
+        "title": "Fourth Wing",
+        "author": "Rebecca Yarros",
+        "genre": ["Romantic fantasy", "Fantasy Fiction", "High fantasy", "New adult fiction"],
+        "pages": 498
+    },
+    {
+        "isbn": "9780007458424",
+        "title": "The Hobbit",
+        "author": "J.R.R. Tolkien",
+        "genre": ["Fantasy", "Adventure", "Classic"],
+        "pages": 310
+    },
+    {
+        "isbn": "9780441172719",
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "genre": ["Science Fiction", "Adventure", "Epic"],
+        "pages": 412
+    },
+    {
+        "isbn": "9780141439518",
+        "title": "Pride and Prejudice",
+        "author": "Jane Austen",
+        "genre": ["Classic", "Romance", "Literary Fiction"],
+        "pages": 279
+    }
+]

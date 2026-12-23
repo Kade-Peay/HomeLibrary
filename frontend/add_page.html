@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add a book · Sam &amp; Kade's Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <template id="topnav"></template>
+
+    <main class="container">
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <!-- Shown to visitors who aren't logged in. -->
+        <div id="login-required" class="panel narrow" hidden>
+            <h2 class="form-title">Admins only</h2>
+            <p class="hint">Only library admins can add or edit books.</p>
+            <a id="login-link" class="btn" href="login.html">Log in</a>
+        </div>
+
+        <div id="editor" class="panel" hidden>
+            <h2 id="heading" class="form-title">Add a book</h2>
+
+            <!-- Step 1: scan or type an ISBN. A USB barcode scanner types the digits and presses Enter. -->
+            <form id="isbn-form">
+                <p class="hint">Scan the barcode or type the ISBN, then press Enter.</p>
+                <div class="form-row">
+                    <label class="field">
+                        <span>ISBN</span>
+                        <input id="isbn-input" class="isbn-input" name="isbn" autocomplete="off" placeholder="978…" required>
+                    </label>
+                    <button class="btn" type="submit">Look up</button>
+                    <button id="manual-button" class="btn btn-quiet" type="button">Enter manually</button>
+                </div>
+            </form>
+
+            <p id="status" class="status" role="status"></p>
+
+            <!-- Step 2: check the details, then save. -->
+            <form id="book-form" class="book-form" hidden>
+                <img id="cover-preview" class="cover-preview" alt="Cover preview">
+                <div class="book-form-fields">
+                    <label class="field"><span>Title</span><input name="title" required></label>
+                    <div class="form-row">
+                        <label class="field"><span>Authors (comma separated)</span><input name="authors"></label>
+                        <label class="field field-small"><span>Pages</span><input name="pages" type="number" min="1"></label>
+                    </div>
+                    <label class="field"><span>Genres (comma separated)</span><input name="genres"></label>
+                    <div class="form-row">
+                        <label class="field"><span>ISBN</span><input name="isbn" required></label>
+                        <fieldset class="field">
+                            <legend>This book is</legend>
+                            <div>
+                                <label><input type="radio" name="ownership" value="owned" checked> On our shelves</label>
+                                <label><input type="radio" name="ownership" value="wishlist"> On the wishlist</label>
+                            </div>
+                        </fieldset>
+                    </div>
+                    <fieldset id="read-status-fields" class="field" hidden>
+                        <legend>Read status</legend>
+                        <div id="read-status-selects" class="status-selects"></div>
+                    </fieldset>
+                    <input type="hidden" name="cover_url">
+                    <div class="actions">
+                        <button id="save-button" class="btn" type="submit">Save to library</button>
+                        <button id="cancel-button" class="btn btn-quiet" type="button">Cancel</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script type="module" src="navbar.js"></script>
+    <script type="module" src="addBook.js"></script>
+</body>
+
+</html>

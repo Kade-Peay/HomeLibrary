@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check out · Sam &amp; Kade's Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <template id="topnav"></template>
+
+    <main class="container">
+
+        <!-- Visitors on their own device: checking out only works at the kiosk. -->
+        <div id="not-allowed" class="panel narrow" hidden>
+            <h2 class="form-title">Check out a book</h2>
+            <p class="hint">Books are checked out on the kiosk next to our shelves. Ask Sam or Kade if you'd like
+                to borrow something!</p>
+        </div>
+
+        <div id="checkout" class="panel checkout" hidden>
+            <div id="error" class="error" style="display: none;"></div>
+
+            <!-- Step 1: scan the book -->
+            <form id="scan-step">
+                <h2 class="form-title">Borrow a book</h2>
+                <p class="hint">Scan the barcode on the back of the book, or type its title.</p>
+                <div class="form-row">
+                    <label class="field">
+                        <span>Barcode or title</span>
+                        <input id="isbn-input" class="isbn-input" name="isbn" autocomplete="off" placeholder="Scan, or type a title" required>
+                    </label>
+                    <button class="btn" type="submit">Next</button>
+                </div>
+                <div id="matches" class="matches" hidden></div>
+            </form>
+
+            <!-- Step 2: who's borrowing it -->
+            <form id="borrower-step" hidden>
+                <div id="chosen-book" class="chosen-book"></div>
+                <label class="field"><span>Your first name</span>
+                    <input name="borrower_name" autocomplete="off" required></label>
+                <label class="field"><span>Your email (for the due-date reminder)</span>
+                    <input name="borrower_email" type="email" autocomplete="off" inputmode="email" required></label>
+                <div class="actions">
+                    <button class="btn" type="submit">Check out</button>
+                    <button id="back-button" class="btn btn-quiet" type="button">Not this book</button>
+                </div>
+            </form>
+
+            <!-- Step 3: done -->
+            <div id="done-step" class="done-step" hidden>
+                <div id="done-message"></div>
+                <div class="actions"><button id="done-button" class="btn" type="button">Done</button></div>
+            </div>
+        </div>
+
+        <!-- Admins: turn this device into a kiosk (or back). -->
+        <div id="kiosk-setup" class="panel kiosk-setup" hidden>
+            <h3 class="form-title">Kiosk mode</h3>
+            <div id="kiosk-off" hidden>
+                <p class="hint">Make this device a kiosk: anyone using it can check books out (and nothing else), even
+                    after you log out. Use this on the device that lives by the shelves.</p>
+                <form id="kiosk-form" class="form-row">
+                    <label class="field"><span>Kiosk name</span><input name="name" placeholder="e.g. Living room" required></label>
+                    <button class="btn" type="submit">Make this device a kiosk</button>
+                </form>
+            </div>
+            <div id="kiosk-on" hidden>
+                <p class="hint" id="kiosk-on-text"></p>
+                <button id="kiosk-stop" class="btn btn-quiet" type="button">Turn off kiosk mode</button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="navbar.js"></script>
+    <script type="module" src="checkOut.js"></script>
+</body>
+
+</html>

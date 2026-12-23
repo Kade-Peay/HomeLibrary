@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extend your loan · Sam &amp; Kade's Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <template id="topnav"></template>
+
+    <main class="container">
+        <div class="panel narrow" id="extend-panel">
+            <h2 class="form-title">Extend your loan</h2>
+            <div id="error" class="error" style="display: none;"></div>
+            <div id="loan-info"><p class="hint">Loading…</p></div>
+            <!-- A button press (not just opening the link) extends the loan, so email link-scanners can't do it. -->
+            <button id="extend-button" class="btn" type="button" hidden>Extend by one week</button>
+        </div>
+    </main>
+
+    <script type="module" src="navbar.js"></script>
+    <script type="module" src="extend.js"></script>
+</body>
+
+</html>

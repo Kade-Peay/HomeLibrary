@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in · Sam &amp; Kade's Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <template id="topnav"></template>
+
+    <main class="container">
+        <form id="login-form" class="panel narrow login-form">
+            <h2 class="form-title">Admin log in</h2>
+            <p class="hint">For Sam and Kade. Visitors can browse the library without logging in.</p>
+            <div id="error" class="error" style="display: none;"></div>
+            <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required autofocus></label>
+            <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+            <button class="btn" type="submit">Log in</button>
+        </form>
+    </main>
+
+    <script type="module" src="navbar.js"></script>
+    <script type="module" src="login.js"></script>
+</body>
+
+</html>

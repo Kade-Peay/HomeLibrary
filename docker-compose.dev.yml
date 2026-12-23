@@ -1,0 +1,24 @@
+# Local copy of the Pi stack (nginx + backend), without cloudflared.
+#   docker compose -f docker-compose.dev.yml up --build
+#   then open http://localhost:8080
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./deploy/nginx.dev.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend:/usr/share/nginx/library:ro
+    depends_on:
+      - library-backend
+    restart: unless-stopped
+
+  library-backend:
+    build:
+      context: ./backend
+    env_file:
+      - path: ./.env
+        required: false
+    volumes:
+      - ./backend/data:/app/data
+    restart: unless-stopped

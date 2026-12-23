@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup B · Reading Room</title>
+<style>
+/* Option B, "Reading Room": slim espresso top bar, oatmeal walls, deep plum actions,
+   darker shelves with a front lip, ornamental serif headings. */
+:root {
+    --wall: #ece2d0;
+    --card: #f8f2e7;
+    --ink: #2b211c;
+    --ink-soft: #77665a;
+    --espresso: #2b211c;
+    --espresso-2: #3d2f27;
+    --cream: #f3e9d7;
+    --accent: #5b3a55;        /* plum */
+    --accent-hover: #452b40;
+    --wood: #5a3b24;
+    --wood-lip: #3a2415;
+    --rule: #d3c3a8;
+    --spine-colors: #5b3a55, #3d2f27, #2f4858, #6b4f3a, #4b3b5c, #405052;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--wall); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+.mockup-label { position: fixed; bottom: 12px; left: 12px; background: var(--accent); color: #fff; font: 12px var(--sans); padding: 4px 10px; border-radius: 4px; opacity: .9; z-index: 10; }
+
+/* Slim dark bar: wordmark left, nav right. */
+.topbar { background: var(--espresso); color: var(--cream); box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+.topbar-inner { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.wordmark { font-family: var(--serif); font-size: 1.5rem; color: var(--cream); text-decoration: none; letter-spacing: .01em; }
+.wordmark em { font-style: italic; color: #d8c4a6; }
+.nav { display: flex; align-items: center; gap: 6px; font-size: .92rem; flex-wrap: wrap; }
+.nav a { color: var(--cream); text-decoration: none; padding: 6px 12px; border-radius: 999px; opacity: .85; }
+.nav a:hover { background: var(--espresso-2); opacity: 1; }
+.nav a.active { background: var(--cream); color: var(--espresso); opacity: 1; font-weight: 600; }
+.nav .account { margin-left: 14px; font-size: .85rem; opacity: .7; }
+.nav .account a { padding: 0; opacity: 1; text-decoration: underline; }
+.nav .account a:hover { background: none; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 34px 24px 60px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; gap: 12px; flex-wrap: wrap; }
+.section-heading { font-family: var(--serif); font-weight: normal; font-size: 1.9rem; display: flex; align-items: center; gap: 14px; }
+.section-heading::before { content: "❦"; color: var(--accent); font-size: 1.3rem; }
+.count { font-family: var(--sans); font-size: .85rem; color: var(--ink-soft); background: var(--card); border-radius: 999px; padding: 2px 10px; }
+.sort { font-size: .9rem; color: var(--ink-soft); }
+select, input { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; }
+select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Shelf: thicker plank with a darker front lip and a deep shadow. */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 52px 26px; }
+.tile { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; align-self: start; display: flex; flex-direction: column; }
+.tile-cover { position: relative; aspect-ratio: 2 / 3; }
+.tile-cover::after { content: ""; position: absolute; left: -13px; right: -13px; bottom: -16px; height: 16px;
+    background: linear-gradient(#6e4a2e 0 30%, var(--wood) 30% 62%, var(--wood-lip) 62%);
+    box-shadow: 0 10px 12px -6px rgba(30, 15, 5, .55); }
+.cover-img, .spine { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 2px 4px 4px 2px; box-shadow: 3px 2px 8px rgba(30, 15, 5, .45); transition: transform .2s ease; }
+.tile:hover .cover-img, .tile:hover .spine { transform: translateY(-6px) rotate(-1deg); }
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; border-radius: 4px; }
+.spine { background: var(--spine); color: var(--cream); display: flex; align-items: center; justify-content: center; padding: 14px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.05rem; border-left: 10px solid rgba(0, 0, 0, .25); overflow-wrap: break-word; }
+.tile-title { margin-top: 26px; font-family: var(--serif); font-size: 1.02rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile-author { font-size: .83rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Badges: dark pills along the bottom of the cover. */
+.badges { position: absolute; left: 6px; bottom: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+.badge { background: rgba(43, 33, 28, .85); color: var(--cream); border-radius: 999px; padding: 1px 8px; font-size: .76rem; font-weight: 600; backdrop-filter: blur(2px); }
+.loan-tag { position: absolute; top: 10px; right: -6px; background: var(--accent); color: #fff; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px 3px 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, .3); }
+
+.preview-heading { font-family: var(--serif); font-weight: normal; color: var(--ink-soft); font-size: 1.1rem; margin: 76px 0 14px; display: flex; align-items: center; gap: 12px; }
+.preview-heading::after { content: ""; flex-grow: 1; border-top: 1px solid var(--rule); }
+
+.details { background: var(--card); border-radius: 14px; box-shadow: 0 24px 60px rgba(30, 15, 5, .3); padding: 32px; display: flex; gap: 32px; max-width: 840px; position: relative; }
+.details img { width: 230px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px 6px 6px 3px; box-shadow: 4px 6px 16px rgba(30, 15, 5, .4); }
+.details h2 { font-family: var(--serif); font-weight: normal; font-size: 2.2rem; line-height: 1.1; }
+.details .by { font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 1.15rem; margin: 4px 0 6px; }
+.ornament { color: var(--accent); margin: 10px 0 16px; letter-spacing: .5em; }
+.meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: .95rem; margin-bottom: 20px; }
+.meta dt { color: var(--ink-soft); }
+.statuses { background: var(--wall); border-radius: 10px; padding: 12px 14px; display: flex; gap: 22px; flex-wrap: wrap; align-items: center; font-size: .95rem; }
+.actions { margin-top: 24px; display: flex; gap: 10px; }
+.btn { font: inherit; font-size: .95rem; border: 0; border-radius: 999px; padding: 9px 20px; cursor: pointer; background: var(--accent); color: #fff; text-decoration: none; }
+.btn:hover { background: var(--accent-hover); }
+.btn-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.btn-quiet:hover { background: var(--wall); }
+.btn-danger-quiet { background: transparent; color: #8e3b2f; }
+
+.form { background: var(--card); border-radius: 14px; padding: 28px 32px; max-width: 840px; box-shadow: 0 4px 16px rgba(30, 15, 5, .1); }
+.form h3 { font-family: var(--serif); font-weight: normal; font-size: 1.6rem; }
+.form .hint { color: var(--ink-soft); font-size: .9rem; margin-bottom: 18px; }
+.scan-box { background: var(--espresso); border-radius: 12px; padding: 18px; display: flex; gap: 10px; align-items: center; margin-bottom: 22px; }
+.scan-box .icon { font-size: 1.6rem; color: var(--cream); }
+.scan-box input { flex-grow: 1; font-size: 1.3rem; letter-spacing: .1em; background: var(--cream); border: 0; padding: 10px 14px; }
+.scan-box .btn { background: var(--cream); color: var(--espresso); }
+.scan-box .btn-quiet { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 1px rgba(243, 233, 215, .4); }
+.row { display: flex; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; flex-grow: 1; margin-bottom: 14px; }
+.field span { font-size: .85rem; color: var(--ink-soft); }
+
+@media (max-width: 700px) {
+    .wordmark { font-size: 1.25rem; }
+    .nav .account { margin-left: 0; }
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 46px 16px; }
+    .tile-cover::after { left: -8px; right: -8px; }
+    .details { flex-direction: column; padding: 20px; }
+    .details img { width: 160px; }
+    .scan-box { flex-wrap: wrap; }
+}
+
+/* Every cover fills an exact 2:3 frame, so the shelf planks line up regardless of the image's own size. */
+.tile-cover { min-height: 0; }
+.tile-cover > .cover-img, .tile-cover > .spine { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div class="mockup-label">Mockup B · Reading Room</div>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="wordmark" href="#">Sam &amp; Kade's <em>Library</em></a>
+        <nav class="nav">
+            <a class="active" href="#">Library</a>
+            <a href="#">Add a book</a>
+            <a href="#">Check out</a>
+            <span class="account">Kade · <a href="#">Log out</a></span>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="toolbar">
+        <h2 class="section-heading">Our Library <span class="count">13 books</span></h2>
+        <label class="sort">Sort by <select><option>Recently added</option><option>Title</option><option>Author</option></select></label>
+    </div>
+    <div class="shelf" data-shelf></div>
+
+    <h3 class="preview-heading">Preview · Book details pop-up</h3>
+    <div class="details">
+        <img src="https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg" alt="">
+        <div>
+            <h2>Dune</h2>
+            <p class="by">Frank Herbert</p>
+            <div class="ornament">· · ❦ · ·</div>
+            <dl class="meta">
+                <dt>Genres</dt><dd>Science Fiction, Adventure, Epic</dd>
+                <dt>Pages</dt><dd>412</dd>
+                <dt>ISBN</dt><dd>9780441172719</dd>
+                <dt>Shelf</dt><dd>Our library</dd>
+            </dl>
+            <div class="statuses">
+                <label>Kade (you): <select><option>✓ Read</option></select></label>
+                <span>Sam: 📖 Reading</span>
+            </div>
+            <div class="actions">
+                <a class="btn" href="#">Edit</a>
+                <button class="btn btn-danger-quiet">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="preview-heading">Preview · Add a book</h3>
+    <form class="form" onsubmit="return false">
+        <h3>Add a book</h3>
+        <p class="hint">Scan the barcode or type the ISBN, then press Enter.</p>
+        <div class="scan-box">
+            <span class="icon" aria-hidden="true">▥</span>
+            <input placeholder="Scan a barcode…" value="9780441172719">
+            <button class="btn">Look up</button>
+            <button class="btn btn-quiet">Enter manually</button>
+        </div>
+        <label class="field"><span>Title</span><input value="Dune"></label>
+        <div class="row">
+            <label class="field"><span>Authors</span><input value="Frank Herbert"></label>
+            <label class="field" style="max-width:120px"><span>Pages</span><input value="412"></label>
+        </div>
+        <div class="actions"><button class="btn">Save to library</button><button class="btn btn-quiet">Cancel</button></div>
+    </form>
+</main>
+
+<script src="sample.js"></script>
+</body>
+</html>

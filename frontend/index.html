@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sam &amp; Kade's Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <template id="topnav"></template>
+
+    <main class="container">
+
+        <div id="loading" class="loading">Loading books...</div>
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <section id="ownedSection" hidden>
+            <div class="section-header" id="ownedHeader">
+                <h2 class="section-heading">Our Library<span id="ownedCount" class="count"></span></h2>
+            </div>
+            <div class="shelf" id="ownedList"></div>
+        </section>
+
+        <section id="wishlistSection" hidden>
+            <div class="section-header" id="wishlistHeader">
+                <h2 class="section-heading">Wishlist<span id="wishlistCount" class="count"></span></h2>
+            </div>
+            <div class="shelf" id="wishlistList"></div>
+        </section>
+
+        <!-- Moved into the first visible section's header by main.js. -->
+        <div id="toolbar" class="toolbar" hidden>
+            <input id="search-input" class="search-input" type="search" placeholder="Search title, author or ISBN"
+                aria-label="Search the library" autocomplete="off">
+            <label>Sort by
+                <select id="sort-select">
+                    <option value="added-desc">Recently added</option>
+                    <option value="added-asc">Oldest added</option>
+                    <option value="title">Title (A–Z)</option>
+                    <option value="author">Author (A–Z, by last name)</option>
+                </select>
+            </label>
+        </div>
+
+        <div id="empty" class="empty" hidden></div>
+
+    </main>
+
+    <!-- Book details pop-up. Filled in by main.js when a tile is clicked. -->
+    <dialog id="book-dialog" class="book-dialog" aria-labelledby="dialog-title">
+        <button id="dialog-close" class="dialog-close" aria-label="Close">×</button>
+        <div id="dialog-body"></div>
+    </dialog>
+
+
+    <script type="module" src="navbar.js"></script>
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>
