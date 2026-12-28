@@ -51,8 +51,9 @@ tidy the generated file.
 ## Movies
 
 Movies have their own **Movies** page, and are added on **Add a movie**: scan the barcode on the case (or type a
-title), pick the right movie, check the format, and save. They're lent through the kiosk with the same rules as
-books, except digital copies, which can't be lent.
+title), pick the right movie, tick every format you have (a combo pack can be 4K + Blu-ray + digital; the
+barcode's product name pre-ticks them), and save. They're lent through the kiosk with the same rules as books,
+except digital-only copies, which can't be lent.
 
 - **TMDB** (themoviedb.org) supplies the details and posters. Make a free account, go to Settings → API, and put
   either the API key or the API read access token in `.env` as `TMDB_API_KEY`. The key stays on the server: the

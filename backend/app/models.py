@@ -119,7 +119,17 @@ class MovieFormat(str, Enum):
     dvd = "dvd"
     bluray = "bluray"
     uhd4k = "uhd4k"
-    digital = "digital"  # can't be lent
+    digital = "digital"  # a digital code: can't be lent on its own
+
+
+def clean_formats(values: list[MovieFormat]) -> list[MovieFormat]:
+    """No repeats, in a fixed order (DVD, Blu-ray, 4K, digital), so "Blu-ray + DVD" always reads the same."""
+    return [f for f in MovieFormat if f in set(values)]
+
+
+def physical_formats(formats: list[MovieFormat]) -> bool:
+    """Something on the shelf to lend: any disc, or nothing recorded. A digital-only copy can't be lent."""
+    return not formats or any(f != MovieFormat.digital for f in formats)
 
 
 def normalize_upc(value: str) -> str:
@@ -138,7 +148,9 @@ class MovieBase(SQLModel):
     directors: list[str] = Field(default_factory=list, sa_type=JSON)
     genres: list[str] = Field(default_factory=list, sa_type=JSON)
     runtime_minutes: int | None = None
-    format: MovieFormat = MovieFormat.dvd
+    # Every format we have, e.g. a combo pack is [bluray, uhd4k, digital]. Kept for information, and digital-only
+    # copies can't be lent.
+    formats: list[MovieFormat] = Field(default_factory=list, sa_type=JSON)
     # A TMDB poster link, or our saved copy (/api/covers/movie-..., see covers.py). None = no poster known.
     cover_url: str | None = None
     ownership: Ownership = Ownership.owned
@@ -146,11 +158,18 @@ class MovieBase(SQLModel):
 
 class Movie(MovieBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
+    # Stored as plain strings in the JSON column (MovieCreate / MovieUpdate check they're real formats).
+    formats: list[str] = Field(default_factory=list, sa_type=JSON)
     added_at: datetime = Field(default_factory=utcnow)
     no_cover: bool = False  # the poster couldn't be found: the site shows a spine instead of asking again
 
 
 class MovieCreate(MovieBase):
+    @field_validator("formats")
+    @classmethod
+    def _formats(cls, v: list[MovieFormat]) -> list[MovieFormat]:
+        return clean_formats(v)
+
     @field_validator("upc")
     @classmethod
     def _upc(cls, v: str | None) -> str | None:
@@ -178,9 +197,14 @@ class MovieUpdate(SQLModel):
     directors: list[str] | None = None
     genres: list[str] | None = None
     runtime_minutes: int | None = None
-    format: MovieFormat | None = None
+    formats: list[MovieFormat] | None = None
     cover_url: str | None = None
     ownership: Ownership | None = None
+
+    @field_validator("formats")
+    @classmethod
+    def _formats(cls, v: list[MovieFormat] | None) -> list[MovieFormat] | None:
+        return None if v is None else clean_formats(v)
 
     @field_validator("upc")
     @classmethod

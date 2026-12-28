@@ -74,7 +74,7 @@ export const setWatchStatus = (movieId, userId, status) =>
 // Admin: look movies up on TMDB (through our server, which holds the API key).
 // Search -> [{tmdb_id, title, year, poster_thumb}]
 export const searchMovies = query => request('GET', `/api/lookup/movies/search?q=${encodeURIComponent(query)}`);
-// Barcode -> {upc, product_title, search_title, guessed_format, candidates: [...], message}
+// Barcode -> {upc, product_title, search_title, guessed_formats: [...], candidates: [...], message}
 export const lookupMovieBarcode = upc => request('GET', `/api/lookup/movies/upc/${encodeURIComponent(upc)}`);
 // One TMDB movie's details, ready for the form.
 export const getMovieDetails = tmdbId => request('GET', `/api/lookup/movies/${tmdbId}`);

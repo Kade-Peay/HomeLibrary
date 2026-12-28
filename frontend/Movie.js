@@ -23,7 +23,7 @@ export default class Movie {
     // Built from the backend's movie JSON. directors and genres are arrays.
     constructor({
         id, tmdb_id = null, upc = null, title, year = null, directors = [], genres = [], runtime_minutes = null,
-        format = 'dvd', cover_url = null, no_cover = false, ownership = 'owned', added_at = null,
+        formats = [], cover_url = null, no_cover = false, ownership = 'owned', added_at = null,
     }) {
         this.id = id;
         this.tmdbId = tmdb_id;
@@ -33,7 +33,7 @@ export default class Movie {
         this.directors = directors;
         this.genres = genres;
         this.runtime = runtime_minutes;
-        this.format = format;
+        this.formats = formats; // e.g. ['bluray', 'uhd4k', 'digital'] for a combo pack
         this.cover_url = cover_url;
         this.noCover = no_cover;
         this.ownership = ownership;
@@ -48,6 +48,16 @@ export default class Movie {
             return this.cover_url.replace(/-[SML]\.jpg(\?.*)?$/, `-${size}.jpg$1`);
         }
         return this.cover_url.replace(/\/t\/p\/[^/]+\//, `/t/p/${TMDB_WIDTHS[size]}/`);
+    }
+
+    // "Blu-ray + 4K Ultra HD + Digital", or null if no formats are recorded.
+    formatText() {
+        return this.formats.map(f => FORMAT_LABELS[f] ?? f).join(' + ') || null;
+    }
+
+    // Is there a disc to lend? A digital-only copy can't be lent (nothing recorded counts as lendable).
+    lendable() {
+        return this.formats.length === 0 || this.formats.some(f => f !== 'digital');
     }
 
     // "2h 16m"

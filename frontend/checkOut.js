@@ -4,7 +4,7 @@ import {
 } from './api.js';
 import { longDate } from './dates.js';
 import { el, setChildren } from './dom.js';
-import Movie, { FORMAT_LABELS } from './Movie.js';
+import Movie from './Movie.js';
 import { matchesMovie, matchesSearch, scannedCode } from './search.js';
 
 // Check out: scan the book or movie (or search by title) → enter name + email → done (and reset for the next person).
@@ -75,14 +75,14 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     const isMovie = item => item instanceof Movie;
     const subtitle = item => isMovie(item)
-        ? [item.year, FORMAT_LABELS[item.format]].filter(Boolean).join(' · ')
+        ? [item.year, item.formatText()].filter(Boolean).join(' · ')
         : [item.authors.join(', '), item.edition].filter(Boolean).join(' · ');
     const isOut = (item, onLoan) => onLoan.some(l => isMovie(item) ? l.movie_id === item.id : l.book_id === item.id);
 
     // Why this item can't be borrowed right now, or null if it can.
     function unavailableReason(item, onLoan) {
         if (item.ownership === 'wishlist') return `"${item.title}" is on our wishlist, not on our shelves.`;
-        if (isMovie(item) && item.format === 'digital') return `"${item.title}" is a digital copy, so it can't be lent.`;
+        if (isMovie(item) && !item.lendable()) return `"${item.title}" is a digital copy, so it can't be lent.`;
         if (isOut(item, onLoan)) return `"${item.title}" is already checked out.`;
         return null;
     }

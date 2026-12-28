@@ -9,7 +9,7 @@ from .db import get_session
 from .loan_rules import extensions_left, item_kind, loan_item, loan_status
 from .models import (
     Book, ExtendRequest, ItemKind, KioskCreate, KioskDevice, KioskPublic, Loan, LoanAdmin, LoanCreate, LoanReceipt,
-    LoanState, Movie, MovieFormat, OnLoan, Ownership, User, utcnow,
+    LoanState, Movie, OnLoan, Ownership, User, physical_formats, utcnow,
 )
 from .reminders import new_extend_token, send_checkout_confirmation
 from .security import hash_token, new_session_token
@@ -129,7 +129,7 @@ def check_out(
         item = session.get(Movie, body.movie_id)
         if item is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "That movie isn't in our library")
-        if item.format == MovieFormat.digital:
+        if not physical_formats(item.formats):
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f'"{item.title}" is a digital copy, so it can\'t be lent')
     if item.ownership == Ownership.wishlist:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f'"{item.title}" is on our wishlist, not on our shelves')

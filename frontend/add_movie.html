@@ -54,14 +54,15 @@
                     </div>
                     <label class="field"><span>Genres (comma separated)</span><input name="genres"></label>
                     <div class="form-row">
-                        <label class="field field-small"><span>Format</span>
-                            <select name="format">
-                                <option value="dvd">DVD</option>
-                                <option value="bluray">Blu-ray</option>
-                                <option value="uhd4k">4K Ultra HD</option>
-                                <option value="digital">Digital (can't be lent)</option>
-                            </select>
-                        </label>
+                        <fieldset class="field">
+                            <legend>Formats (tick all we have)</legend>
+                            <div class="format-choices">
+                                <label><input type="checkbox" name="formats" value="dvd"> DVD</label>
+                                <label><input type="checkbox" name="formats" value="bluray"> Blu-ray</label>
+                                <label><input type="checkbox" name="formats" value="uhd4k"> 4K Ultra HD</label>
+                                <label><input type="checkbox" name="formats" value="digital"> Digital code</label>
+                            </div>
+                        </fieldset>
                         <label class="field"><span>Barcode (for checking it out by scanning)</span>
                             <input name="upc" autocomplete="off" inputmode="numeric"></label>
                     </div>

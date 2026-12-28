@@ -1,5 +1,5 @@
 import { getMovies, getWatchStatuses, deleteMovie, setWatchStatus } from './api.js'
-import Movie, { FORMAT_LABELS, WATCH_STATUS_ICONS, WATCH_STATUS_LABELS } from './Movie.js'
+import Movie, { WATCH_STATUS_ICONS, WATCH_STATUS_LABELS } from './Movie.js'
 import { matchesMovie } from './search.js'
 import { ADDED_SORTS, byTitle, lastName, startShelf } from './shelf.js'
 
@@ -25,15 +25,15 @@ startShelf({
     statusLabels: WATCH_STATUS_LABELS,
     statusIcons: WATCH_STATUS_ICONS,
     matches: matchesMovie,
-    subtitle: movie => [movie.year, FORMAT_LABELS[movie.format]].filter(Boolean).join(' · '),
+    subtitle: movie => [movie.year, movie.formatText()].filter(Boolean).join(' · '),
     byline: movie => movie.directors.length ? `Directed by ${movie.directors.join(', ')}` : null,
-    lendable: movie => movie.format !== 'digital',
+    lendable: movie => movie.lendable(),
     notLendableText: 'Digital copy (can\'t be lent)',
     metaRows: movie => [
         ['Year', movie.year],
         ['Runtime', movie.runtimeText()],
         ['Genres', movie.genres.join(', ')],
-        ['Format', FORMAT_LABELS[movie.format]],
+        ['Formats', movie.formatText()],
         ['Barcode', movie.upc],
     ],
 });

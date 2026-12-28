@@ -49,7 +49,7 @@ def test_old_database_is_migrated_and_keeps_its_loans(tmp_path, monkeypatch):
                                                                  "ix_loan_extend_token_hash"}
 
     with sqlite3.connect(path) as conn:
-        assert conn.execute("SELECT version_num FROM alembic_version").fetchall() == [("0003_book_edition",)]
+        assert conn.execute("SELECT version_num FROM alembic_version").fetchall() == [("0004_movie_formats",)]
         assert conn.execute("SELECT id, book_id, movie_id, borrower_name, extensions_used FROM loan").fetchall() == [
             (1, 7, None, "Alex", 1)]
         # A loan must be for exactly one book or one movie.
@@ -72,3 +72,25 @@ def test_new_database_matches_the_models(tmp_path, monkeypatch):
     for table in SQLModel.metadata.sorted_tables:
         migrated = {c["name"] for c in tables.get_columns(table.name)}
         assert migrated == {c.name for c in table.columns}, table.name
+
+
+def test_single_format_becomes_a_list(tmp_path, monkeypatch):
+    """Movies added before 0004 keep their format, now as a one-item list."""
+    from alembic import command
+    from alembic.config import Config
+
+    path = tmp_path / "movies.db"
+    engine = create_engine(f"sqlite:///{path}")
+    config = Config()
+    config.set_main_option("script_location", str(db.MIGRATIONS_DIR))
+    with engine.begin() as conn:
+        config.attributes["connection"] = conn
+        command.upgrade(config, "0003_book_edition")
+    with sqlite3.connect(path) as conn:
+        conn.execute("INSERT INTO movie (title, directors, genres, format, ownership, added_at, no_cover)"
+                     " VALUES ('The Matrix', '[]', '[]', 'bluray', 'owned', '2026-12-28', 0)")
+
+    migrate(path, monkeypatch)
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("SELECT title, formats FROM movie").fetchall() == [("The Matrix", '["bluray"]')]
+        assert "format" not in [row[1] for row in conn.execute("PRAGMA table_info(movie)")]

@@ -1,7 +1,7 @@
 import pytest
 
 from app import config, movie_lookup
-from app.movie_lookup import LookupFailed, clean_product_title, guess_format
+from app.movie_lookup import LookupFailed, clean_product_title, guess_formats
 
 SEARCH = {"results": [{"id": 603, "title": "The Matrix", "release_date": "1999-03-30", "poster_path": "/m.jpg"},
                       {"id": 9999, "title": "The Matrix Revisited", "release_date": "", "poster_path": None}]}
@@ -33,16 +33,17 @@ def services(monkeypatch):
     return state
 
 
-@pytest.mark.parametrize("product, title, fmt", [
-    ("The Matrix (Blu-ray, 1999) [Widescreen]", "The Matrix", "bluray"),
-    ("Pride and Prejudice DVD", "Pride and Prejudice", "dvd"),
-    ("Dune: Part Two 4K Ultra HD + Blu-ray + Digital", "Dune: Part Two", "uhd4k"),
-    ("Inception - Blu-ray with Digital Copy", "Inception", "bluray"),
-    ("Up 2-Disc Special Edition", "Up", None),
+@pytest.mark.parametrize("product, title, formats", [
+    ("The Matrix (Blu-ray, 1999) [Widescreen]", "The Matrix", ["bluray"]),
+    ("Pride and Prejudice DVD", "Pride and Prejudice", ["dvd"]),
+    ("Dune: Part Two 4K Ultra HD + Blu-ray + Digital", "Dune: Part Two", ["bluray", "uhd4k", "digital"]),
+    ("Inception - Blu-ray with Digital Copy", "Inception", ["bluray", "digital"]),
+    ("Toy Story 3 (Two-Disc Blu-ray/DVD Combo)", "Toy Story 3", ["dvd", "bluray"]),
+    ("Up 2-Disc Special Edition", "Up", []),
 ])
-def test_product_titles_are_cleaned(product, title, fmt):
+def test_product_titles_are_cleaned(product, title, formats):
     assert clean_product_title(product) == title
-    assert (guess_format(product) or None) == fmt
+    assert guess_formats(product) == formats
 
 
 def test_lookups_are_admin_only(client):
@@ -69,7 +70,7 @@ def test_read_access_token_goes_in_a_header(admin, services, monkeypatch):
 
 def test_barcode_finds_candidates(admin, services):
     r = admin.get("/api/lookup/movies/upc/0853-9116-3627").json()
-    assert r["upc"] == "085391163627" and r["search_title"] == "The Matrix" and r["guessed_format"] == "bluray"
+    assert r["upc"] == "085391163627" and r["search_title"] == "The Matrix" and r["guessed_formats"] == ["bluray"]
     assert r["candidates"][0]["tmdb_id"] == 603 and r["message"] is None
 
 

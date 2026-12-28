@@ -875,6 +875,13 @@ body.kiosk .checkout .hint {
 /* ---------- Phones ---------- */
 
 
+/* Format checkboxes on the Add a movie form: one row, wrapping on narrow screens. */
+.format-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+}
+
 /* TMDB's required credit, under the movie pages. */
 .attribution {
     max-width: 640px;

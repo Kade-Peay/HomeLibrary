@@ -13,7 +13,7 @@ from .conftest import make_user
 POSTER = "https://image.tmdb.org/t/p/w342/matrix.jpg"
 MATRIX = {"tmdb_id": 603, "upc": "085391163627", "title": "The Matrix", "year": 1999,
           "directors": ["Lana Wachowski", "Lilly Wachowski"], "genres": ["Action", "Science Fiction"],
-          "runtime_minutes": 136, "format": "bluray", "cover_url": POSTER}
+          "runtime_minutes": 136, "formats": ["bluray"], "cover_url": POSTER}
 JPEG = b"\xff\xd8\xff fake jpeg"
 
 
@@ -53,8 +53,11 @@ def test_add_edit_delete_movie(admin):
     movie = r.json()
     assert movie["upc"] == "085391163627" and movie["genres"] == ["Action"] and movie["ownership"] == "owned"
 
-    r = admin.patch(f"/api/movies/{movie['id']}", json={"format": "uhd4k", "upc": None})
-    assert r.json()["format"] == "uhd4k" and r.json()["upc"] is None
+    # Several formats at once, kept in a fixed order with no repeats.
+    r = admin.patch(f"/api/movies/{movie['id']}", json={"formats": ["digital", "uhd4k", "bluray", "uhd4k"], "upc": None})
+    assert r.json()["formats"] == ["bluray", "uhd4k", "digital"] and r.json()["upc"] is None
+    r = admin.patch(f"/api/movies/{movie['id']}", json={"formats": []})
+    assert r.json()["formats"] == []
 
     assert admin.delete(f"/api/movies/{movie['id']}").status_code == 204
     assert admin.get("/api/movies").json() == []
@@ -62,7 +65,7 @@ def test_add_edit_delete_movie(admin):
 
 def test_one_entry_per_movie_and_barcode(admin):
     assert admin.post("/api/movies", json=MATRIX).status_code == 201
-    r = admin.post("/api/movies", json=MATRIX | {"upc": None, "format": "dvd"})  # same TMDB movie, other format
+    r = admin.post("/api/movies", json=MATRIX | {"upc": None, "formats": ["dvd"]})  # same TMDB movie, other format
     assert r.status_code == 409 and "already in the library" in r.json()["detail"]
     r = admin.post("/api/movies", json=MATRIX | {"tmdb_id": 604, "title": "Reloaded"})  # same barcode
     assert r.status_code == 409
@@ -71,7 +74,7 @@ def test_one_entry_per_movie_and_barcode(admin):
 def test_movie_validation(admin):
     assert admin.post("/api/movies", json=MATRIX | {"title": "  "}).status_code == 422
     assert admin.post("/api/movies", json=MATRIX | {"upc": "123"}).status_code == 422
-    assert admin.post("/api/movies", json=MATRIX | {"format": "vhs"}).status_code == 422
+    assert admin.post("/api/movies", json=MATRIX | {"formats": ["vhs"]}).status_code == 422
     # Movies TMDB doesn't know can be added by hand: no TMDB id, no barcode, no poster.
     r = admin.post("/api/movies", json={"title": "Home video", "upc": ""})
     assert r.status_code == 201 and r.json()["tmdb_id"] is None and r.json()["upc"] is None
@@ -168,9 +171,14 @@ def test_movie_checkout_problems(shelf):
     shelf.post("/api/movies", json={"title": "Wanted", "ownership": "wishlist"})
     r = shelf.post("/api/loans", json=ALEX | {"movie_id": 2})
     assert r.status_code == 400 and "wishlist" in r.json()["detail"]
-    shelf.post("/api/movies", json={"title": "Streaming only", "format": "digital"})
+    shelf.post("/api/movies", json={"title": "Streaming only", "formats": ["digital"]})
     r = shelf.post("/api/loans", json=ALEX | {"movie_id": 3})
     assert r.status_code == 400 and "digital" in r.json()["detail"]
+    # A combo pack with a digital code is still a disc we can lend; so is a movie with no formats recorded.
+    shelf.post("/api/movies", json={"title": "Combo", "formats": ["bluray", "digital"]})
+    assert shelf.post("/api/loans", json=ALEX | {"movie_id": 4}).status_code == 201
+    shelf.post("/api/movies", json={"title": "Unknown format"})
+    assert shelf.post("/api/loans", json=ALEX | {"movie_id": 5}).status_code == 201
 
 
 def test_books_and_movies_on_loan_together(shelf):

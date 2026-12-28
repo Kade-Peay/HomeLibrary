@@ -20,7 +20,7 @@ from sqlmodel import SQLModel
 
 from . import config
 from .auth import require_admin
-from .models import MovieCreate, MovieFormat, User, normalize_upc
+from .models import MovieCreate, MovieFormat, User, clean_formats, normalize_upc
 
 log = logging.getLogger("homelibrary")
 
@@ -45,7 +45,7 @@ class UpcResult(SQLModel):
     upc: str
     product_title: str | None    # what UPCitemdb calls it, e.g. "The Matrix (Blu-ray, 1999)"
     search_title: str | None     # the cleaned-up title we searched TMDB for
-    guessed_format: MovieFormat | None
+    guessed_formats: list[MovieFormat]  # from the product name, e.g. a combo pack's [bluray, uhd4k, digital]
     candidates: list[Candidate]
     message: str | None          # why there are no candidates, if there aren't
 
@@ -118,15 +118,18 @@ def clean_product_title(product: str) -> str:
     return title.strip(" -:,.&")
 
 
-def guess_format(product: str) -> MovieFormat | None:
+_FORMAT_WORDS = {
+    MovieFormat.dvd: r"\bdvd\b",
+    MovieFormat.bluray: r"blu[\s-]?ray",
+    MovieFormat.uhd4k: r"\b4k\b|\buhd\b|ultra[\s-]?hd",
+    MovieFormat.digital: r"\bdigital\b",
+}
+
+
+def guess_formats(product: str) -> list[MovieFormat]:
+    """Every format the product name mentions: "4K Ultra HD + Blu-ray + Digital" -> [bluray, uhd4k, digital]."""
     text = product.lower()
-    if re.search(r"\b4k\b|\buhd\b|ultra[\s-]?hd", text):
-        return MovieFormat.uhd4k
-    if re.search(r"blu[\s-]?ray", text):
-        return MovieFormat.bluray
-    if re.search(r"\bdvd\b", text):
-        return MovieFormat.dvd
-    return None
+    return clean_formats([fmt for fmt, pattern in _FORMAT_WORDS.items() if re.search(pattern, text)])
 
 
 def lookup_upc(upc: str) -> str | None:
@@ -158,7 +161,7 @@ def by_barcode(upc: str, _: User = Depends(require_admin)):
 
     def miss(message, product=None, search_title=None):
         return UpcResult(upc=upc, product_title=product, search_title=search_title,
-                         guessed_format=guess_format(product) if product else None, candidates=[], message=message)
+                         guessed_formats=guess_formats(product) if product else [], candidates=[], message=message)
 
     try:
         product = lookup_upc(upc)
@@ -177,12 +180,12 @@ def by_barcode(upc: str, _: User = Depends(require_admin)):
     if not candidates:
         return miss(f'The barcode says "{product}", but TMDB has no match. Search by title instead.', product, search_title)
     return UpcResult(upc=upc, product_title=product, search_title=search_title,
-                     guessed_format=guess_format(product), candidates=candidates, message=None)
+                     guessed_formats=guess_formats(product), candidates=candidates, message=None)
 
 
 @router.get("/{tmdb_id}", response_model=MovieCreate)
 def details(tmdb_id: int, _: User = Depends(require_admin)):
-    """The form's starting values for this TMDB movie. Format and barcode come from the page."""
+    """The form's starting values for this TMDB movie. Formats and barcode come from the page."""
     try:
         data = _tmdb(f"/movie/{tmdb_id}", append_to_response="credits")
     except LookupFailed as error:

@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     const editId = new URLSearchParams(window.location.search).get('id');
     let knownMovies = []; // used to warn about duplicates before saving
-    let scanned = null;   // {upc, guessed_format} from the last barcode lookup, carried into the form
+    let scanned = null;   // {upc, formats} from the last barcode lookup, carried into the form
 
     function setStatus(...content) {
         setChildren(statusElement, ...content);
@@ -87,7 +87,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         fields.year.value = data.year ?? '';
         fields.runtime_minutes.value = data.runtime_minutes ?? '';
         fields.genres.value = (data.genres ?? []).join(', ');
-        fields.format.value = data.format ?? 'dvd';
+        const formats = new Set(data.formats ?? []);
+        for (const box of movieForm.querySelectorAll('input[name=formats]')) box.checked = formats.has(box.value);
         fields.upc.value = data.upc ?? '';
         fields.ownership.value = data.ownership ?? 'owned';
         fields.tmdb_id.value = data.tmdb_id ?? '';
@@ -107,7 +108,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             year: number(fields.year),
             runtime_minutes: number(fields.runtime_minutes),
             genres: splitList(fields.genres.value),
-            format: fields.format.value,
+            formats: [...movieForm.querySelectorAll('input[name=formats]:checked')].map(box => box.value),
             upc: fields.upc.value.replace(/[\s-]/g, '') || null,
             ownership: fields.ownership.value,
             tmdb_id: number(fields.tmdb_id),
@@ -214,7 +215,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
             setStatus('Looking up the barcode...');
             const result = await lookupMovieBarcode(upc);
-            scanned = { upc: result.upc, format: result.guessed_format };
+            scanned = { upc: result.upc, formats: result.guessed_formats };
             if (result.candidates.length) {
                 setStatus(`The barcode says "${result.product_title}".`);
                 listCandidates(result.candidates, 'Which movie is it?');
@@ -241,8 +242,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         try {
             const details = await getMovieDetails(candidate.tmdb_id);
             showCandidates();
-            fillForm({ ...details, upc: scanned?.upc, format: scanned?.format ?? 'dvd', ownership: 'owned' });
-            setStatus(`Found "${details.title}". Check the format and details, then press Enter or Save.`);
+            fillForm({ ...details, upc: scanned?.upc, formats: scanned?.formats ?? [], ownership: 'owned' });
+            setStatus(`Found "${details.title}". Tick the formats we have, check the details, then press Enter or Save.`);
             document.getElementById('save-button').focus();
         } catch (error) {
             setStatus('');
@@ -254,7 +255,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         showError(null);
         showCandidates();
         const query = lookupInput.value.trim();
-        fillForm(isBarcode(query) ? { upc: query, format: scanned?.format } : { title: query });
+        fillForm(isBarcode(query) ? { upc: query, formats: scanned?.formats } : { title: query });
         setStatus('Fill in the details, then Save.');
         movieForm.elements.title.focus();
     });
