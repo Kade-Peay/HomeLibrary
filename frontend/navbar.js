@@ -20,8 +20,10 @@ template.innerHTML = `
             <span>Sam &amp; Kade's Library<small>Est. 2023 · Home collection</small></span>
         </a>
         <nav class="nav">
-            <a id="home" href="index.html">Library</a>
+            <a id="home" href="index.html">Books</a>
+            <a id="movies" href="movies.html">Movies</a>
             <a id="add_page" href="add_page.html" hidden>Add a book</a>
+            <a id="add_movie" href="add_movie.html" hidden>Add a movie</a>
             <a id="check_out_list" href="check_out.html">Check out</a>
             <a id="loans_page" href="loans.html" hidden>Loans</a>
             <span id="account" class="account"></span>
@@ -43,7 +45,7 @@ function highlightActive() {
     });
 }
 
-// Admins see "Add a book", "Loans" and a log out link; visitors see "Log in". A kiosk device is labelled.
+// Admins see "Add a book", "Add a movie", "Loans" and a log out link; visitors see "Log in". A kiosk device is labelled.
 Promise.all([getCurrentUser(), getKioskStatus().catch(() => ({ kiosk: null }))])
     .then(([user, { kiosk }]) => {
         const account = document.getElementById("account");
@@ -52,6 +54,7 @@ Promise.all([getCurrentUser(), getKioskStatus().catch(() => ({ kiosk: null }))])
         }
         if (user) {
             document.getElementById("add_page").hidden = false;
+            document.getElementById("add_movie").hidden = false;
             document.getElementById("loans_page").hidden = false;
             account.append(
                 user.name,

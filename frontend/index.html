@@ -33,7 +33,7 @@
             <div class="shelf" id="wishlistList"></div>
         </section>
 
-        <!-- Moved into the first visible section's header by main.js. -->
+        <!-- Moved into the first visible section's header by shelf.js. -->
         <div id="toolbar" class="toolbar" hidden>
             <input id="search-input" class="search-input" type="search" placeholder="Search title, author or ISBN"
                 aria-label="Search the library" autocomplete="off">
@@ -51,8 +51,8 @@
 
     </main>
 
-    <!-- Book details pop-up. Filled in by main.js when a tile is clicked. -->
-    <dialog id="book-dialog" class="book-dialog" aria-labelledby="dialog-title">
+    <!-- Book details pop-up. Filled in by shelf.js when a tile is clicked. -->
+    <dialog id="item-dialog" class="book-dialog" aria-labelledby="dialog-title">
         <button id="dialog-close" class="dialog-close" aria-label="Close">×</button>
         <div id="dialog-body"></div>
     </dialog>

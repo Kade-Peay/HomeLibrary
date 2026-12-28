@@ -14,7 +14,7 @@ export const READ_STATUS_ICONS = {
 export default class Book {
     // Built from the backend's book JSON. authors and genres are arrays.
     constructor({
-        id, isbn, title, authors = [], genres = [], pages = null, cover_url = null, no_cover = false, ownership = 'owned', added_at = null,
+        id, isbn, title, authors = [], genres = [], pages = null, edition = null, cover_url = null, no_cover = false, ownership = 'owned', added_at = null,
     }) {
         this.id = id;
         this.isbn = isbn;
@@ -22,6 +22,7 @@ export default class Book {
         this.authors = authors;
         this.genres = genres;
         this.pages = pages;
+        this.edition = edition;
         this.cover_url = cover_url;
         this.noCover = no_cover;
         this.ownership = ownership;

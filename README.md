@@ -42,6 +42,28 @@ The database is `backend/data/library.db` and starts empty. To load the 5 placeh
 retried by the hourly background job. To fetch missing covers right away: `.venv/bin/python -m app.covers`.
 Back up `covers/` together with the database.
 
+**Database changes** are Alembic migrations in `backend/app/migrations/versions/`. The server applies any new ones
+when it starts, so deploying with `--build` is all it takes (back up `library.db` first). A database from before
+migrations existed is recognised and upgraded in place, keeping its loans. To write a new migration after
+changing `models.py`: `cd backend && .venv/bin/alembic revision --autogenerate -m "what changed"`, then read and
+tidy the generated file.
+
+## Movies
+
+Movies have their own **Movies** page, and are added on **Add a movie**: scan the barcode on the case (or type a
+title), pick the right movie, check the format, and save. They're lent through the kiosk with the same rules as
+books, except digital copies, which can't be lent.
+
+- **TMDB** (themoviedb.org) supplies the details and posters. Make a free account, go to Settings → API, and put
+  either the API key or the API read access token in `.env` as `TMDB_API_KEY`. The key stays on the server: the
+  page asks our backend, which asks TMDB. Without a key, movies can still be added by hand.
+- **Barcodes** are looked up on UPCitemdb's free trial service (about 100 lookups a day, no key needed), which
+  gives a product name like "The Matrix (Blu-ray, 1999)". That's cleaned up and searched on TMDB. When a barcode
+  isn't found, search by title instead; the barcode is still saved, so the kiosk can find the movie by scanning.
+- Posters are saved in `backend/data/covers/` (as `movie-<id>-M.jpg`) like book covers.
+- The movie pages show TMDB's required credit: "This product uses the TMDB API but is not endorsed or certified
+  by TMDB."
+
 ## Loans and email
 
 Settings live in `.env` (copy `.env.example`). With no Gmail settings, emails are printed to the server log
@@ -58,8 +80,8 @@ The server checks for loans that need a reminder or alert every hour. To run tha
 `.venv/bin/python -m app.reminders` (from `backend/`).
 
 **Setting up the kiosk:** on the device by the shelves, log in, open **Check out**, and use
-"Make this device a kiosk". After you log out, anyone using that device can check books out, and do nothing
-else. Revoke a device from the **Loans** page.
+"Make this device a kiosk". After you log out, anyone using that device can check books and movies out, and do
+nothing else. Revoke a device from the **Loans** page.
 
 ## Deploying to the Pi
 

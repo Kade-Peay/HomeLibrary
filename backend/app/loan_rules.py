@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from . import config
-from .models import Loan, LoanState
+from .models import ItemKind, Loan, LoanState
 
 
 def loan_status(loan: Loan, now: datetime) -> LoanState:
@@ -24,3 +24,16 @@ def format_date(dt: datetime) -> str:
     """E.g. "Monday, January 19", in the library's timezone."""
     local = dt.astimezone(config.TIMEZONE)
     return f"{local:%A, %B} {local.day}"
+
+
+def loan_item(session, loan: Loan):
+    """The Book or Movie this loan is for."""
+    from .models import Book, Movie
+
+    return session.get(Book, loan.book_id) if loan.book_id is not None else session.get(Movie, loan.movie_id)
+
+
+def item_kind(item) -> ItemKind:
+    from .models import Movie
+
+    return ItemKind.movie if isinstance(item, Movie) else ItemKind.book

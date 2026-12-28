@@ -15,8 +15,8 @@
 
         <!-- Visitors on their own device: checking out only works at the kiosk. -->
         <div id="not-allowed" class="panel narrow" hidden>
-            <h2 class="form-title">Check out a book</h2>
-            <p class="hint">Books are checked out on the kiosk next to our shelves. Ask Sam or Kade if you'd like
+            <h2 class="form-title">Check out a book or movie</h2>
+            <p class="hint">Books and movies are checked out on the kiosk next to our shelves. Ask Sam or Kade if you'd like
                 to borrow something!</p>
         </div>
 
@@ -25,8 +25,8 @@
 
             <!-- Step 1: scan the book -->
             <form id="scan-step">
-                <h2 class="form-title">Borrow a book</h2>
-                <p class="hint">Scan the barcode on the back of the book, or type its title.</p>
+                <h2 class="form-title">Borrow a book or movie</h2>
+                <p class="hint">Scan the barcode on the back of the book or movie case, or type its title.</p>
                 <div class="form-row">
                     <label class="field">
                         <span>Barcode or title</span>
@@ -46,7 +46,7 @@
                     <input name="borrower_email" type="email" autocomplete="off" inputmode="email" required></label>
                 <div class="actions">
                     <button class="btn" type="submit">Check out</button>
-                    <button id="back-button" class="btn btn-quiet" type="button">Not this book</button>
+                    <button id="back-button" class="btn btn-quiet" type="button">Not this one</button>
                 </div>
             </form>
 
@@ -61,7 +61,7 @@
         <div id="kiosk-setup" class="panel kiosk-setup" hidden>
             <h3 class="form-title">Kiosk mode</h3>
             <div id="kiosk-off" hidden>
-                <p class="hint">Make this device a kiosk: anyone using it can check books out (and nothing else), even
+                <p class="hint">Make this device a kiosk: anyone using it can check books and movies out (and nothing else), even
                     after you log out. Use this on the device that lives by the shelves.</p>
                 <form id="kiosk-form" class="form-row">
                     <label class="field"><span>Kiosk name</span><input name="name" placeholder="e.g. Living room" required></label>

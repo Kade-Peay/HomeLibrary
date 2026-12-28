@@ -6,10 +6,10 @@ from sqlmodel import Session, SQLModel, select
 from . import config
 from .auth import cookie_secure, current_user, require_admin
 from .db import get_session
-from .loan_rules import extensions_left, loan_status
+from .loan_rules import extensions_left, item_kind, loan_item, loan_status
 from .models import (
-    Book, ExtendRequest, KioskCreate, KioskDevice, KioskPublic, Loan, LoanAdmin, LoanCreate, LoanReceipt, LoanState,
-    OnLoan, Ownership, User, utcnow,
+    Book, ExtendRequest, ItemKind, KioskCreate, KioskDevice, KioskPublic, Loan, LoanAdmin, LoanCreate, LoanReceipt,
+    LoanState, Movie, MovieFormat, OnLoan, Ownership, User, utcnow,
 )
 from .reminders import new_extend_token, send_checkout_confirmation
 from .security import hash_token, new_session_token
@@ -29,7 +29,7 @@ def current_kiosk(hl_kiosk: str | None = Cookie(default=None), session: Session 
 
 
 def checkout_actor(user: User | None = Depends(current_user), kiosk: KioskDevice | None = Depends(current_kiosk)) -> str:
-    """Admins and kiosk devices can check books out. Returns who did it, for the loan record."""
+    """Admins and kiosk devices can check books and movies out. Returns who did it, for the loan record."""
     if user:
         return user.name
     if kiosk:
@@ -102,13 +102,14 @@ def revoke_kiosk(kiosk_id: int, session: Session = Depends(get_session), _: User
 
 # ---------- Checking out ----------
 
-def _open_loan_for(session: Session, book_id: int) -> Loan | None:
-    return session.exec(select(Loan).where(Loan.book_id == book_id, Loan.returned_at == None)).first()  # noqa: E711
+def open_loan_for(session: Session, item: Book | Movie) -> Loan | None:
+    column = Loan.movie_id if isinstance(item, Movie) else Loan.book_id
+    return session.exec(select(Loan).where(column == item.id, Loan.returned_at == None)).first()  # noqa: E711
 
 
-def _receipt(loan: Loan, book: Book) -> LoanReceipt:
+def _receipt(loan: Loan, item: Book | Movie) -> LoanReceipt:
     return LoanReceipt(
-        book_title=book.title, borrower_name=loan.borrower_name, due_at=loan.due_at,
+        item_kind=item_kind(item), item_title=item.title, borrower_name=loan.borrower_name, due_at=loan.due_at,
         extensions_left=extensions_left(loan), status=loan_status(loan, utcnow()),
     )
 
@@ -120,17 +121,25 @@ def check_out(
     actor: str = Depends(checkout_actor),
     kiosk: KioskDevice | None = Depends(current_kiosk),
 ):
-    book = session.exec(select(Book).where(Book.isbn == body.isbn)).first()
-    if book is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "That book isn't in our library")
-    if book.ownership == Ownership.wishlist:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f'"{book.title}" is on our wishlist, not on our shelves')
-    if _open_loan_for(session, book.id):
-        raise HTTPException(status.HTTP_409_CONFLICT, f'"{book.title}" is already checked out')
+    if body.book_id is not None:
+        item = session.get(Book, body.book_id)
+        if item is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "That book isn't in our library")
+    else:
+        item = session.get(Movie, body.movie_id)
+        if item is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "That movie isn't in our library")
+        if item.format == MovieFormat.digital:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, f'"{item.title}" is a digital copy, so it can\'t be lent')
+    if item.ownership == Ownership.wishlist:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f'"{item.title}" is on our wishlist, not on our shelves')
+    if open_loan_for(session, item):
+        raise HTTPException(status.HTTP_409_CONFLICT, f'"{item.title}" is already checked out')
 
     now = utcnow()
     loan = Loan(
-        book_id=book.id, borrower_name=body.borrower_name, borrower_email=body.borrower_email,
+        book_id=body.book_id, movie_id=body.movie_id,
+        borrower_name=body.borrower_name, borrower_email=body.borrower_email,
         borrowed_at=now, due_at=now + config.LOAN_LENGTH, checked_out_by=actor, extend_token_hash="",
     )
     new_extend_token(loan)  # placeholder secret; a fresh one is emailed with the reminder
@@ -141,25 +150,26 @@ def check_out(
     session.commit()
     session.refresh(loan)
 
-    send_checkout_confirmation(loan, book)
-    return _receipt(loan, book)
+    send_checkout_confirmation(loan, item)
+    return _receipt(loan, item)
 
 
-# ---------- Public: which books are out ----------
+# ---------- Public: which books and movies are out ----------
 
 @router.get("/on-loan", response_model=list[OnLoan])
 def books_on_loan(session: Session = Depends(get_session)):
     """For the "On loan" stamp on the shelf. No borrower details."""
     loans = session.exec(select(Loan).where(Loan.returned_at == None)).all()  # noqa: E711
-    return [OnLoan(book_id=loan.book_id, due_at=loan.due_at) for loan in loans]
+    return [OnLoan(book_id=loan.book_id, movie_id=loan.movie_id, due_at=loan.due_at) for loan in loans]
 
 
 # ---------- Admin: loan list and returns ----------
 
-def _admin_view(loan: Loan, book: Book, now) -> LoanAdmin:
+def _admin_view(loan: Loan, item: Book | Movie, now) -> LoanAdmin:
     return LoanAdmin(
-        id=loan.id, book_id=book.id, book_title=book.title, book_isbn=book.isbn,
-        book_cover_url=book.cover_url, book_no_cover=book.no_cover,
+        id=loan.id, item_kind=item_kind(item), item_id=item.id, item_title=item.title,
+        item_code=item.upc if isinstance(item, Movie) else item.isbn,
+        item_cover_url=item.cover_url, item_no_cover=item.no_cover,
         borrower_name=loan.borrower_name, borrower_email=loan.borrower_email, borrowed_at=loan.borrowed_at,
         due_at=loan.due_at, extensions_used=loan.extensions_used, extensions_left=extensions_left(loan),
         returned_at=loan.returned_at, status=loan_status(loan, now), checked_out_by=loan.checked_out_by,
@@ -170,8 +180,12 @@ def _admin_view(loan: Loan, book: Book, now) -> LoanAdmin:
 def list_loans(session: Session = Depends(get_session), _: User = Depends(require_admin)):
     """Every loan: open ones first (soonest due first), then the history (most recently returned first)."""
     now = utcnow()
-    rows = session.exec(select(Loan, Book).where(Loan.book_id == Book.id)).all()
-    views = [_admin_view(loan, book, now) for loan, book in rows]
+    books = {b.id: b for b in session.exec(select(Book)).all()}
+    movies = {m.id: m for m in session.exec(select(Movie)).all()}
+    views = [
+        _admin_view(loan, books[loan.book_id] if loan.book_id is not None else movies[loan.movie_id], now)
+        for loan in session.exec(select(Loan)).all()
+    ]
     open_loans = sorted((v for v in views if v.returned_at is None), key=lambda v: v.due_at)
     history = sorted((v for v in views if v.returned_at is not None), key=lambda v: v.returned_at, reverse=True)
     return open_loans + history
@@ -188,7 +202,7 @@ def mark_returned(loan_id: int, session: Session = Depends(get_session), _: User
     session.add(loan)
     session.commit()
     session.refresh(loan)
-    return _admin_view(loan, session.get(Book, loan.book_id), utcnow())
+    return _admin_view(loan, loan_item(session, loan), utcnow())
 
 
 # ---------- Borrowers: extend from the reminder email ----------
@@ -205,30 +219,31 @@ def _loan_from_token(session: Session, token: str) -> Loan:
     return loan
 
 
-def _extend_info(loan: Loan, book: Book) -> ExtendInfo:
+def _extend_info(loan: Loan, item: Book | Movie) -> ExtendInfo:
     state = loan_status(loan, utcnow())
+    noun = "movie" if item_kind(item) == ItemKind.movie else "book"
     message = None
     if state == LoanState.returned:
-        message = "This book has already been returned. Thank you!"
+        message = f"This {noun} has already been returned. Thank you!"
     elif extensions_left(loan) == 0:
-        message = "You've used all your extensions. Please bring the book back as soon as you can."
+        message = f"You've used all your extensions. Please bring the {noun} back as soon as you can."
     elif state == LoanState.green:
         message = "You can extend once it's within a week of the due date."
-    return ExtendInfo(**_receipt(loan, book).model_dump(), can_extend=message is None, message=message)
+    return ExtendInfo(**_receipt(loan, item).model_dump(), can_extend=message is None, message=message)
 
 
 @router.get("/loans/extend", response_model=ExtendInfo)
 def extend_info(token: str, session: Session = Depends(get_session)):
     loan = _loan_from_token(session, token)
-    return _extend_info(loan, session.get(Book, loan.book_id))
+    return _extend_info(loan, loan_item(session, loan))
 
 
 @router.post("/loans/extend", response_model=ExtendInfo)
 def extend(body: ExtendRequest, session: Session = Depends(get_session)):
     """Push the due date back a week. Needs a button press on the page, so email link-scanners can't trigger it."""
     loan = _loan_from_token(session, body.token)
-    book = session.get(Book, loan.book_id)
-    info = _extend_info(loan, book)
+    item = loan_item(session, loan)
+    info = _extend_info(loan, item)
     if not info.can_extend:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, info.message)
 
@@ -239,4 +254,4 @@ def extend(body: ExtendRequest, session: Session = Depends(get_session)):
     session.add(loan)
     session.commit()
     session.refresh(loan)
-    return _extend_info(loan, book)
+    return _extend_info(loan, item)

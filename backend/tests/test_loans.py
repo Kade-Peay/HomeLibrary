@@ -11,7 +11,7 @@ from app.reminders import process_loans
 from .conftest import PASSWORD, make_user
 
 DUNE = {"isbn": "9780441172719", "title": "Dune", "authors": ["Frank Herbert"]}
-ALEX = {"isbn": "9780441172719", "borrower_name": "Alex", "borrower_email": "Alex@Example.com"}
+ALEX = {"book_id": 1, "borrower_name": "Alex", "borrower_email": "Alex@Example.com"}
 
 
 @pytest.fixture(autouse=True)
@@ -61,10 +61,10 @@ def test_visitors_cannot_check_out(client):
 
 
 def test_admin_checks_out_and_borrower_gets_confirmation(library):
-    r = library.post("/api/loans", json={**ALEX, "isbn": "978-0441172719"})
+    r = library.post("/api/loans", json=ALEX)
     assert r.status_code == 201
     receipt = r.json()
-    assert receipt["book_title"] == "Dune" and receipt["borrower_name"] == "Alex"
+    assert receipt["item_title"] == "Dune" and receipt["item_kind"] == "book" and receipt["borrower_name"] == "Alex"
     assert receipt["status"] == "green" and receipt["extensions_left"] == 3
     assert "borrower_email" not in receipt  # the receipt never echoes contact details
 
@@ -112,12 +112,14 @@ def test_turning_off_kiosk_mode(library):
 # ---------- Checkout rules ----------
 
 def test_checkout_problems(library):
-    assert library.post("/api/loans", json={**ALEX, "isbn": "9780000000002"}).status_code == 404
+    assert library.post("/api/loans", json={**ALEX, "book_id": 99}).status_code == 404
+    assert library.post("/api/loans", json={**ALEX, "book_id": None}).status_code == 422  # nothing chosen
+    assert library.post("/api/loans", json={**ALEX, "movie_id": 1}).status_code == 422   # a book and a movie
     assert library.post("/api/loans", json={**ALEX, "borrower_email": "not-an-email"}).status_code == 422
     assert library.post("/api/loans", json={**ALEX, "borrower_name": "  "}).status_code == 422
 
     library.post("/api/books", json={"isbn": "9780000000002", "title": "Wanted", "ownership": "wishlist"})
-    r = library.post("/api/loans", json={**ALEX, "isbn": "9780000000002"})
+    r = library.post("/api/loans", json={**ALEX, "book_id": 2})
     assert r.status_code == 400 and "wishlist" in r.json()["detail"]
 
     assert library.post("/api/loans", json=ALEX).status_code == 201
@@ -129,7 +131,7 @@ def test_on_loan_is_public_without_borrower_details(library):
     library.post("/api/loans", json=ALEX)
     library.post("/api/auth/logout")
     on_loan = library.get("/api/on-loan").json()
-    assert len(on_loan) == 1 and set(on_loan[0]) == {"book_id", "due_at"}
+    assert len(on_loan) == 1 and on_loan[0] == {"book_id": 1, "movie_id": None, "due_at": on_loan[0]["due_at"]}
 
 
 def test_return_frees_the_book_and_keeps_history(library):

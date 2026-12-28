@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         fields.authors.value = (data.authors ?? []).join(', ');
         fields.genres.value = (data.genres ?? []).join(', ');
         fields.pages.value = data.pages ?? '';
+        fields.edition.value = data.edition ?? '';
         fields.cover_url.value = data.cover_url ?? '';
         fields.ownership.value = data.ownership ?? 'owned';
         fillStatuses();
@@ -88,6 +89,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             authors: splitList(fields.authors.value),
             genres: splitList(fields.genres.value),
             pages: fields.pages.value ? Number(fields.pages.value) : null,
+            edition: fields.edition.value.trim() || null,
             cover_url: fields.cover_url.value || null,
             ownership: fields.ownership.value,
         };

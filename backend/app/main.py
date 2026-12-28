@@ -7,7 +7,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
-from . import auth, books, config, covers, loans
+from . import auth, books, config, covers, loans, movie_lookup, movies
 from .db import create_db, engine
 from .reminders import process_loans
 
@@ -27,7 +27,7 @@ def _run_background_jobs() -> None:
 
 async def _background_loop() -> None:
     """Every REMINDER_CHECK_MINUTES, starting right away: send loan emails that are due, and save any
-    covers that haven't been downloaded yet (e.g. Open Library was down when the book was added)."""
+    covers and posters that haven't been downloaded yet (e.g. Open Library was down when the book was added)."""
     while True:
         try:
             await asyncio.to_thread(_run_background_jobs)
@@ -68,6 +68,8 @@ api.include_router(auth.users_router)
 api.include_router(books.router)
 api.include_router(covers.router)
 api.include_router(loans.router)
+api.include_router(movies.router)
+api.include_router(movie_lookup.router)
 app.include_router(api)
 
 

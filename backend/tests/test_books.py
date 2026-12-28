@@ -111,3 +111,16 @@ def test_books_are_listed_newest_first(admin):
     for i, title in enumerate(["First", "Second", "Third"]):
         admin.post("/api/books", json={"isbn": f"000000000{i}", "title": title})
     assert [b["title"] for b in admin.get("/api/books").json()] == ["Third", "Second", "First"]
+
+
+def test_editions_are_separate_books(admin):
+    """Different editions have different ISBNs; the edition note tells them apart."""
+    first = admin.post("/api/books", json={"isbn": "9780441172719", "title": "Dune", "edition": " Ace, 1990 "})
+    folio = admin.post("/api/books", json={"isbn": "9780000000002", "title": "Dune", "edition": "Folio Society, 2015"})
+    assert first.status_code == folio.status_code == 201
+    assert first.json()["edition"] == "Ace, 1990"
+    assert sorted(b["edition"] for b in admin.get("/api/books").json()) == ["Ace, 1990", "Folio Society, 2015"]
+
+    r = admin.patch(f"/api/books/{first.json()['id']}", json={"edition": "  "})
+    assert r.json()["edition"] is None  # blank clears it
+    assert admin.post("/api/books", json={"isbn": "9780000000003", "title": "No note"}).json()["edition"] is None

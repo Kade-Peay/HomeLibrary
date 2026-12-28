@@ -1,4 +1,5 @@
 import Book from './Book.js';
+import Movie from './Movie.js';
 import { getCurrentUser, getKiosks, getLoans, returnLoan, revokeKiosk } from './api.js';
 import { dueText, shortDate } from './dates.js';
 import { el, setChildren } from './dom.js';
@@ -38,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         const open = loans.filter(l => l.status !== 'returned');
         const history = loans.filter(l => l.status === 'returned');
 
-        document.getElementById('open-count').textContent = `${open.length} ${open.length === 1 ? 'book' : 'books'}`;
+        document.getElementById('open-count').textContent = `${open.length} ${open.length === 1 ? 'item' : 'items'}`;
         document.getElementById('history-count').textContent = `${history.length} returned`;
 
         setChildren(document.getElementById('open-loans'), 
@@ -50,10 +51,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     function thumb(loan) {
-        const book = new Book({
-            isbn: loan.book_isbn, cover_url: loan.book_cover_url, no_cover: loan.book_no_cover, title: loan.book_title,
-        });
-        const src = book.coverUrl('S');
+        const fields = { cover_url: loan.item_cover_url, no_cover: loan.item_no_cover, title: loan.item_title };
+        const item = loan.item_kind === 'movie' ? new Movie(fields) : new Book({ ...fields, isbn: loan.item_code });
+        const src = item.coverUrl('S');
         if (!src) return el('div', { class: 'loan-thumb' }); // keeps the row lined up
         return el('img', { class: 'loan-thumb', src, alt: '', onerror: e => { e.target.style.visibility = 'hidden'; } });
     }
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         return el('div', { class: `loan-row loan-${loan.status}` },
             thumb(loan),
             el('div', { class: 'loan-main' },
-                el('div', { class: 'loan-title' }, loan.book_title),
+                el('div', { class: 'loan-title' }, loan.item_title),
                 el('div', { class: 'loan-borrower' },
                     `${loan.borrower_name} · `, el('a', { href: `mailto:${loan.borrower_email}` }, loan.borrower_email)),
                 el('div', { class: 'loan-meta' },
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 class: 'btn btn-quiet',
                 type: 'button',
                 onclick: async () => {
-                    if (!confirm(`Mark "${loan.book_title}" as returned by ${loan.borrower_name}?`)) return;
+                    if (!confirm(`Mark "${loan.item_title}" as returned by ${loan.borrower_name}?`)) return;
                     try {
                         await returnLoan(loan.id);
                         await load();
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         return el('div', { class: 'loan-row loan-returned' },
             thumb(loan),
             el('div', { class: 'loan-main' },
-                el('div', { class: 'loan-title' }, loan.book_title),
+                el('div', { class: 'loan-title' }, loan.item_title),
                 el('div', { class: 'loan-borrower' }, `${loan.borrower_name} · ${loan.borrower_email}`),
             ),
             el('div', { class: 'loan-due loan-meta' }, `${shortDate(loan.borrowed_at)} → ${shortDate(loan.returned_at)}`),

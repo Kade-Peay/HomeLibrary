@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies · Sam &amp; Kade's Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <template id="topnav"></template>
+
+    <main class="container">
+
+        <div id="loading" class="loading">Loading movies...</div>
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <section id="ownedSection" hidden>
+            <div class="section-header" id="ownedHeader">
+                <h2 class="section-heading">Our Movies<span id="ownedCount" class="count"></span></h2>
+            </div>
+            <div class="shelf" id="ownedList"></div>
+        </section>
+
+        <section id="wishlistSection" hidden>
+            <div class="section-header" id="wishlistHeader">
+                <h2 class="section-heading">Wishlist<span id="wishlistCount" class="count"></span></h2>
+            </div>
+            <div class="shelf" id="wishlistList"></div>
+        </section>
+
+        <!-- Moved into the first visible section's header by shelf.js. -->
+        <div id="toolbar" class="toolbar" hidden>
+            <input id="search-input" class="search-input" type="search" placeholder="Search title, director, year or barcode"
+                aria-label="Search the movies" autocomplete="off">
+            <label>Sort by
+                <select id="sort-select">
+                    <option value="added-desc">Recently added</option>
+                    <option value="added-asc">Oldest added</option>
+                    <option value="title">Title (A–Z)</option>
+                    <option value="year">Year (newest first)</option>
+                    <option value="director">Director (A–Z, by last name)</option>
+                </select>
+            </label>
+        </div>
+
+        <div id="empty" class="empty" hidden></div>
+
+    </main>
+
+    <!-- Movie details pop-up. Filled in by shelf.js when a tile is clicked. -->
+    <dialog id="item-dialog" class="book-dialog" aria-labelledby="dialog-title">
+        <button id="dialog-close" class="dialog-close" aria-label="Close">×</button>
+        <div id="dialog-body"></div>
+    </dialog>
+
+
+    <footer class="attribution">
+        Movie details and posters from <a href="https://www.themoviedb.org/">TMDB</a>.
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+    </footer>
+
+    <script type="module" src="navbar.js"></script>
+    <script type="module" src="movies.js"></script>
+</body>
+
+</html>

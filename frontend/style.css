@@ -405,6 +405,16 @@ section + section {
     text-overflow: ellipsis;
 }
 
+/* The edition ("Folio Society, 2015"), so editions of the same book can be told apart. */
+.tile-note {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* Read-status badges: initial + icon in a cream pill, top right of the cover. */
 .badges {
     position: absolute;
@@ -863,6 +873,21 @@ body.kiosk .checkout .hint {
 }
 
 /* ---------- Phones ---------- */
+
+
+/* TMDB's required credit, under the movie pages. */
+.attribution {
+    max-width: 640px;
+    margin: 40px auto 24px;
+    padding: 0 16px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+}
+
+.attribution a {
+    color: inherit;
+}
 
 @media (max-width: 700px) {
     .site-header {

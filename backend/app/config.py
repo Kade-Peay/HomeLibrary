@@ -20,6 +20,10 @@ ALLOW_HTTP_LOGIN = os.environ.get("ALLOW_HTTP_LOGIN", "false").lower() == "true"
 GMAIL_ADDRESS = os.environ.get("GMAIL_ADDRESS", "")
 GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
 
+# Movie lookups (Add a movie page). A free TMDB key: themoviedb.org → Settings → API. Either the "API Key" or the
+# longer "API Read Access Token" works. Without it, movies can still be added by hand.
+TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "")
+
 # Loan rules
 LOAN_LENGTH = timedelta(weeks=4)
 EXTENSION_LENGTH = timedelta(weeks=1)

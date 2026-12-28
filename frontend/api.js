@@ -58,11 +58,33 @@ export const setReadStatus = (bookId, userId, status) =>
 // The admins ({id, name}), for the read-status dropdowns. Admin only.
 export const getUsers = () => request('GET', '/api/users');
 
+// ---------- Movies (reading is public; changes need an admin login) ----------
+
+export const getMovies = () => request('GET', '/api/movies');
+export const getMovie = id => request('GET', `/api/movies/${id}`);
+export const createMovie = movie => request('POST', '/api/movies', movie);
+export const updateMovie = (id, changes) => request('PATCH', `/api/movies/${id}`, changes);
+export const deleteMovie = id => request('DELETE', `/api/movies/${id}`);
+
+export const getWatchStatuses = () => request('GET', '/api/watch-statuses');
+// status: 'want' | 'watched' | null (null clears it)
+export const setWatchStatus = (movieId, userId, status) =>
+    request('PUT', `/api/movies/${movieId}/watch-status/${userId}`, { status });
+
+// Admin: look movies up on TMDB (through our server, which holds the API key).
+// Search -> [{tmdb_id, title, year, poster_thumb}]
+export const searchMovies = query => request('GET', `/api/lookup/movies/search?q=${encodeURIComponent(query)}`);
+// Barcode -> {upc, product_title, search_title, guessed_format, candidates: [...], message}
+export const lookupMovieBarcode = upc => request('GET', `/api/lookup/movies/upc/${encodeURIComponent(upc)}`);
+// One TMDB movie's details, ready for the form.
+export const getMovieDetails = tmdbId => request('GET', `/api/lookup/movies/${tmdbId}`);
+
 // ---------- Loans ----------
 
-// Admins and kiosk devices: {isbn, borrower_name, borrower_email} -> {book_title, borrower_name, due_at, ...}
+// Admins and kiosk devices: {book_id or movie_id, borrower_name, borrower_email}
+//   -> {item_kind, item_title, borrower_name, due_at, ...}
 export const checkOut = loan => request('POST', '/api/loans', loan);
-// Public: [{book_id, due_at}] for every book that's out (no borrower details).
+// Public: [{book_id, movie_id, due_at}] for everything that's out (no borrower details).
 export const getOnLoan = () => request('GET', '/api/on-loan');
 // Admin: every loan, open ones first.
 export const getLoans = () => request('GET', '/api/loans');

@@ -2,8 +2,8 @@ import re
 from datetime import datetime, timezone
 from enum import Enum
 
-from pydantic import field_validator
-from sqlalchemy import JSON, UniqueConstraint
+from pydantic import field_validator, model_validator
+from sqlalchemy import JSON, CheckConstraint, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 
@@ -33,6 +33,7 @@ class BookBase(SQLModel):
     authors: list[str] = Field(default_factory=list, sa_type=JSON)
     genres: list[str] = Field(default_factory=list, sa_type=JSON)
     pages: int | None = None
+    edition: str | None = None  # e.g. "Folio Society, 2015", to tell editions of the same book apart
     # An Open Library link, or our saved copy (/api/covers/..., see covers.py). None = not saved yet;
     # the frontend uses Open Library's cover for the ISBN until the server saves one.
     cover_url: str | None = None
@@ -49,7 +50,17 @@ def _clean_list(values: list[str]) -> list[str]:
     return [v.strip() for v in values if v and v.strip()]
 
 
+def _clean_text(v: str | None) -> str | None:
+    """Trim it, and treat a blank answer as no answer."""
+    return v.strip() or None if v is not None else None
+
+
 class BookCreate(BookBase):
+    @field_validator("edition")
+    @classmethod
+    def _edition(cls, v: str | None) -> str | None:
+        return _clean_text(v)
+
     @field_validator("isbn")
     @classmethod
     def _isbn(cls, v: str) -> str:
@@ -75,8 +86,14 @@ class BookUpdate(SQLModel):
     authors: list[str] | None = None
     genres: list[str] | None = None
     pages: int | None = None
+    edition: str | None = None
     cover_url: str | None = None
     ownership: Ownership | None = None
+
+    @field_validator("edition")
+    @classmethod
+    def _edition(cls, v: str | None) -> str | None:
+        return _clean_text(v)
 
     @field_validator("isbn")
     @classmethod
@@ -91,6 +108,93 @@ class BookUpdate(SQLModel):
         return None if v is None else v.strip()
 
     @field_validator("authors", "genres")
+    @classmethod
+    def _lists(cls, v: list[str] | None) -> list[str] | None:
+        return None if v is None else _clean_list(v)
+
+
+# ---------- Movies ----------
+
+class MovieFormat(str, Enum):
+    dvd = "dvd"
+    bluray = "bluray"
+    uhd4k = "uhd4k"
+    digital = "digital"  # can't be lent
+
+
+def normalize_upc(value: str) -> str:
+    """Strip spaces/hyphens and check the result is a UPC-A (12 digits) or EAN-13 barcode."""
+    upc = re.sub(r"[\s-]", "", value)
+    if not re.fullmatch(r"\d{12,13}", upc):
+        raise ValueError("Barcode must be 12 or 13 digits")
+    return upc
+
+
+class MovieBase(SQLModel):
+    tmdb_id: int | None = Field(default=None, index=True, unique=True)  # None for movies TMDB doesn't know
+    upc: str | None = Field(default=None, index=True, unique=True)      # the disc's barcode, for the kiosk
+    title: str
+    year: int | None = None
+    directors: list[str] = Field(default_factory=list, sa_type=JSON)
+    genres: list[str] = Field(default_factory=list, sa_type=JSON)
+    runtime_minutes: int | None = None
+    format: MovieFormat = MovieFormat.dvd
+    # A TMDB poster link, or our saved copy (/api/covers/movie-..., see covers.py). None = no poster known.
+    cover_url: str | None = None
+    ownership: Ownership = Ownership.owned
+
+
+class Movie(MovieBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    added_at: datetime = Field(default_factory=utcnow)
+    no_cover: bool = False  # the poster couldn't be found: the site shows a spine instead of asking again
+
+
+class MovieCreate(MovieBase):
+    @field_validator("upc")
+    @classmethod
+    def _upc(cls, v: str | None) -> str | None:
+        return normalize_upc(v) if v and v.strip() else None
+
+    @field_validator("title")
+    @classmethod
+    def _title(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Title is required")
+        return v.strip()
+
+    @field_validator("directors", "genres")
+    @classmethod
+    def _lists(cls, v: list[str]) -> list[str]:
+        return _clean_list(v)
+
+
+class MovieUpdate(SQLModel):
+    """Every field optional: only the fields sent are changed. Send upc/tmdb_id as null to clear them."""
+    tmdb_id: int | None = None
+    upc: str | None = None
+    title: str | None = None
+    year: int | None = None
+    directors: list[str] | None = None
+    genres: list[str] | None = None
+    runtime_minutes: int | None = None
+    format: MovieFormat | None = None
+    cover_url: str | None = None
+    ownership: Ownership | None = None
+
+    @field_validator("upc")
+    @classmethod
+    def _upc(cls, v: str | None) -> str | None:
+        return normalize_upc(v) if v and v.strip() else None
+
+    @field_validator("title")
+    @classmethod
+    def _title(cls, v: str | None) -> str | None:
+        if v is not None and not v.strip():
+            raise ValueError("Title cannot be empty")
+        return None if v is None else v.strip()
+
+    @field_validator("directors", "genres")
     @classmethod
     def _lists(cls, v: list[str] | None) -> list[str] | None:
         return None if v is None else _clean_list(v)
@@ -151,6 +255,34 @@ class ReadStatusSet(SQLModel):
     status: ReadState | None  # None clears your status for the book
 
 
+# ---------- Watch status (one row per person per movie) ----------
+
+class WatchState(str, Enum):
+    want = "want"
+    watched = "watched"
+
+
+class WatchStatus(SQLModel, table=True):
+    __tablename__ = "watch_status"
+    __table_args__ = (UniqueConstraint("user_id", "movie_id"),)
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    movie_id: int = Field(foreign_key="movie.id", index=True)
+    status: WatchState
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class WatchStatusPublic(SQLModel):
+    movie_id: int
+    user_id: int
+    user_name: str
+    status: WatchState
+
+
+class WatchStatusSet(SQLModel):
+    status: WatchState | None  # None clears your status for the movie
+
+
 # ---------- Kiosk devices ----------
 
 class KioskDevice(SQLModel, table=True):
@@ -192,9 +324,17 @@ class LoanState(str, Enum):
     returned = "returned"
 
 
+class ItemKind(str, Enum):
+    book = "book"
+    movie = "movie"
+
+
 class Loan(SQLModel, table=True):
+    """A loan of one book or one movie (exactly one of book_id / movie_id is set)."""
+    __table_args__ = (CheckConstraint("(book_id IS NULL) != (movie_id IS NULL)", name="loan_one_item"),)
     id: int | None = Field(default=None, primary_key=True)
-    book_id: int = Field(foreign_key="book.id", index=True)
+    book_id: int | None = Field(default=None, foreign_key="book.id", index=True)
+    movie_id: int | None = Field(default=None, foreign_key="movie.id", index=True)
     borrower_name: str
     borrower_email: str = Field(index=True)
     borrowed_at: datetime = Field(default_factory=utcnow)
@@ -209,14 +349,17 @@ class Loan(SQLModel, table=True):
 
 
 class LoanCreate(SQLModel):
-    isbn: str
+    """Check out one book or one movie: send exactly one of book_id / movie_id."""
+    book_id: int | None = None
+    movie_id: int | None = None
     borrower_name: str
     borrower_email: str
 
-    @field_validator("isbn")
-    @classmethod
-    def _isbn(cls, v: str) -> str:
-        return normalize_isbn(v)
+    @model_validator(mode="after")
+    def _one_item(self):
+        if (self.book_id is None) == (self.movie_id is None):
+            raise ValueError("Choose one book or one movie to check out")
+        return self
 
     @field_validator("borrower_name")
     @classmethod
@@ -237,11 +380,12 @@ class LoanCreate(SQLModel):
 class LoanAdmin(SQLModel):
     """Full loan details, for the admins' Loans page."""
     id: int
-    book_id: int
-    book_title: str
-    book_isbn: str
-    book_cover_url: str | None
-    book_no_cover: bool = False
+    item_kind: ItemKind
+    item_id: int
+    item_title: str
+    item_code: str | None        # the book's ISBN or the movie's barcode
+    item_cover_url: str | None
+    item_no_cover: bool = False
     borrower_name: str
     borrower_email: str
     borrowed_at: datetime
@@ -255,7 +399,8 @@ class LoanAdmin(SQLModel):
 
 class LoanReceipt(SQLModel):
     """What the person checking out sees (and what the extend page shows): no other borrowers' details."""
-    book_title: str
+    item_kind: ItemKind
+    item_title: str
     borrower_name: str
     due_at: datetime
     extensions_left: int
@@ -263,8 +408,9 @@ class LoanReceipt(SQLModel):
 
 
 class OnLoan(SQLModel):
-    """Public: which books are out (no borrower details)."""
-    book_id: int
+    """Public: which books and movies are out (no borrower details). One of book_id / movie_id is set."""
+    book_id: int | None = None
+    movie_id: int | None = None
     due_at: datetime
 
 

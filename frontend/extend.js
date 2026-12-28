@@ -19,9 +19,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         const left = `${loan.extensions_left} extension${loan.extensions_left === 1 ? '' : 's'} left`;
         setChildren(info, 
             justExtended
-                ? el('p', { class: 'due-line' }, 'Done! ', el('strong', {}, loan.book_title), ' is now due on ',
+                ? el('p', { class: 'due-line' }, 'Done! ', el('strong', {}, loan.item_title), ' is now due on ',
                     el('strong', {}, longDate(loan.due_at)), '.')
-                : el('p', { class: 'due-line' }, `Hi ${loan.borrower_name}, `, el('strong', {}, loan.book_title),
+                : el('p', { class: 'due-line' }, `Hi ${loan.borrower_name}, `, el('strong', {}, loan.item_title),
                     loan.status === 'returned' ? ' has been returned.' : [' is due on ', el('strong', {}, longDate(loan.due_at)), '.']),
             loan.status !== 'returned' ? el('p', { class: 'hint' }, left) : null,
             !justExtended && loan.message ? el('p', { class: 'hint' }, loan.message) : null,

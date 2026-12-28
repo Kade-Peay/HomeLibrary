@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add a movie · Sam &amp; Kade's Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <template id="topnav"></template>
+
+    <main class="container">
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <!-- Shown to visitors who aren't logged in. -->
+        <div id="login-required" class="panel narrow" hidden>
+            <h2 class="form-title">Admins only</h2>
+            <p class="hint">Only library admins can add or edit movies.</p>
+            <a id="login-link" class="btn" href="login.html">Log in</a>
+        </div>
+
+        <div id="editor" class="panel" hidden>
+            <h2 id="heading" class="form-title">Add a movie</h2>
+
+            <!-- Step 1: scan the barcode, or type a title. A USB barcode scanner types the digits and presses Enter. -->
+            <form id="lookup-form">
+                <p class="hint">Scan the barcode on the case, or type the movie's title, then press Enter.</p>
+                <div class="form-row">
+                    <label class="field">
+                        <span>Barcode or title</span>
+                        <input id="lookup-input" class="isbn-input" name="query" autocomplete="off"
+                            placeholder="Scan, or type a title" required>
+                    </label>
+                    <button class="btn" type="submit">Look up</button>
+                    <button id="manual-button" class="btn btn-quiet" type="button">Enter manually</button>
+                </div>
+                <div id="candidates" class="matches" hidden></div>
+            </form>
+
+            <p id="status" class="status" role="status"></p>
+
+            <!-- Step 2: check the details, then save. -->
+            <form id="movie-form" class="book-form" hidden>
+                <img id="cover-preview" class="cover-preview" alt="Poster preview">
+                <div class="book-form-fields">
+                    <label class="field"><span>Title</span><input name="title" required></label>
+                    <div class="form-row">
+                        <label class="field"><span>Directors (comma separated)</span><input name="directors"></label>
+                        <label class="field field-small"><span>Year</span><input name="year" type="number" min="1870" max="2100"></label>
+                        <label class="field field-small"><span>Minutes</span><input name="runtime_minutes" type="number" min="1"></label>
+                    </div>
+                    <label class="field"><span>Genres (comma separated)</span><input name="genres"></label>
+                    <div class="form-row">
+                        <label class="field field-small"><span>Format</span>
+                            <select name="format">
+                                <option value="dvd">DVD</option>
+                                <option value="bluray">Blu-ray</option>
+                                <option value="uhd4k">4K Ultra HD</option>
+                                <option value="digital">Digital (can't be lent)</option>
+                            </select>
+                        </label>
+                        <label class="field"><span>Barcode (for checking it out by scanning)</span>
+                            <input name="upc" autocomplete="off" inputmode="numeric"></label>
+                    </div>
+                    <fieldset class="field">
+                        <legend>This movie is</legend>
+                        <div>
+                            <label><input type="radio" name="ownership" value="owned" checked> On our shelves</label>
+                            <label><input type="radio" name="ownership" value="wishlist"> On the wishlist</label>
+                        </div>
+                    </fieldset>
+                    <fieldset id="watch-status-fields" class="field" hidden>
+                        <legend>Watch status</legend>
+                        <div id="watch-status-selects" class="status-selects"></div>
+                    </fieldset>
+                    <input type="hidden" name="tmdb_id">
+                    <input type="hidden" name="cover_url">
+                    <div class="actions">
+                        <button id="save-button" class="btn" type="submit">Save to library</button>
+                        <button id="cancel-button" class="btn btn-quiet" type="button">Cancel</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="attribution">
+        Movie details and posters from <a href="https://www.themoviedb.org/">TMDB</a>.
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+    </footer>
+
+    <script type="module" src="navbar.js"></script>
+    <script type="module" src="addMovie.js"></script>
+</body>
+
+</html>

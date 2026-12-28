@@ -31,7 +31,8 @@ Internet → Cloudflare Tunnel → cloudflared container
 Clients: browser (public/admin) · Electron desktop app · Electron kiosk mode on Pi + touchscreen + USB scanner
 ```
 
-- **Backend**: Python, FastAPI, SQLModel/SQLAlchemy, SQLite. To back up, copy the data folder (database + saved covers).
+- **Backend**: Python, FastAPI, SQLModel/SQLAlchemy, SQLite, Alembic migrations (run on startup). To back up, copy
+  the data folder (database + saved covers).
 - **Scheduler**: a daily job (APScheduler) that updates loan statuses and sends emails.
 - **Email**: Gmail SMTP with an app password, passed in through an env var / `.env`. Never commit `.env`.
 - **Barcode scanner**: a USB scanner acts like a keyboard. The ISBN field takes scans and typed input, and Enter submits.
@@ -119,10 +120,12 @@ so the Pi's secrets and data are safe. To back up, copy `~/docker-sites/library-
 
 | Table         | Fields |
 |---------------|--------|
-| `Book`        | id, isbn, title, authors[], genres[], pages, cover_url, no_cover, ownership (`owned` \| `wishlist`), added_at |
+| `Book`        | id, isbn, title, authors[], genres[], pages, edition, cover_url, no_cover, ownership (`owned` \| `wishlist`), added_at |
 | `User`        | id, name, email, password_hash |
 | `ReadStatus`  | user_id, book_id, status (`want` \| `reading` \| `read`), one row per person per book |
-| `Loan`        | id, book_id, borrower_email, borrowed_at, due_at, extensions_used (max 3), returned_at, extend_token |
+| `Movie`       | id, tmdb_id, upc, title, year, directors[], genres[], runtime_minutes, format (`dvd` \| `bluray` \| `uhd4k` \| `digital`), cover_url, no_cover, ownership, added_at |
+| `WatchStatus` | user_id, movie_id, status (`want` \| `watched`), one row per person per movie |
+| `Loan`        | id, book_id or movie_id (exactly one), borrower_email, borrowed_at, due_at, extensions_used (max 3), returned_at, extend_token |
 | `KioskDevice` | id, name, token_hash |
 
 Loans are never deleted, so they double as loan history.
@@ -200,6 +203,22 @@ Cozy-library look, applied before Sprint 3 adds the loan screens.
 - [x] Covers saved on the Pi (`backend/data/covers/`) and served from `/api/covers/` with a one-year cache header,
       so Cloudflare and browsers keep them. This avoids Open Library's rate limit and outages. Books Open Library
       has no cover for are remembered (`no_cover`) and shown as spines without asking again. The hourly job retries failures.
+
+### 3.6 Movies
+- [x] Alembic migrations, applied on startup. Databases from before migrations are stamped at the baseline and
+      upgraded; the `loan` table is rebuilt so a loan can be a book or a movie.
+- [x] `Movie` and `WatchStatus` (want / watched), with a movies API like the books one. One entry per movie (unique
+      TMDB id); `format` is kept for information.
+- [x] Lookups through the backend, so the TMDB key stays secret: barcode → UPCitemdb product name → cleaned title →
+      TMDB search; title search; details (directors, runtime, genres, poster).
+- [x] Posters saved on the Pi next to the book covers (`movie-<id>-M.jpg`), with the same retries.
+- [x] Movies page (the shelf code is shared with the books page in `shelf.js`) and Add a movie page.
+- [x] Movies on the kiosk: scans starting 978/979 are books, other 12/13-digit codes are movie barcodes; title
+      search covers both. Digital copies can't be lent. Loans page and emails handle both.
+- Later: movies added without a barcode can't be found by scanning until one is added on the Edit page.
+- [x] Editions: each edition has its own ISBN, so it's its own book (own cover, read status and loans). An optional
+      `edition` note ("Folio Society, 2015", prefilled from Open Library's publisher and year) shows on tiles, in the
+      pop-up and in kiosk search results, and is searchable.
 
 ### 4. Electron + kiosk
 - [ ] Package the frontend in Electron for desktop.
